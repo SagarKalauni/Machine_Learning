@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1ced1812-13d6-4ca6-be85-8eb2999d406f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Machine Learning Masterclass | Course Portal</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+ <!-- Navigation Bar -->
+ <nav class="navbar">
+ <a href="#" class="nav-brand">
+ <div class="brand-logo">ML</div>
+ <span>ML Masterclass</span>
+ </a>
+ <ul class="nav-links">
+ <li><a class='active' href='/'>Dashboard</a></li>
+ <li><a href='/started'>Get Started</a></li>
+ <li><a href='/practices'>Practices</a></li>
+ <li><a href='/project'>Projects</a></li>
+ </ul>
+ <div style="display:flex; align-items:center; gap:10px;">
+ <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-display);">PORTAL STATUS: ACTIVE</span>
+ <div style="width:10px; height:10px; background:var(--accent-teal); border-radius:50%; box-shadow:0 0 10px var(--accent-teal);"></div>
+ </div>
+ </nav>
+
+ <!-- Hero Header -->
+ <header class="container" style="margin-top: 3rem; text-align: center;">
+ <div class="glass-panel glow-border-purple" style="padding: 3rem 2rem;">
+ <h1 class="text-gradient" style="font-size: 2.8rem; margin-bottom: 0.5rem; font-weight: 900;">
+ MACHINE LEARNING FULL COURSE
+ </h1>
+ <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 650px; margin: 0 auto 1.5rem auto;">
+ An ultra-premium, interactive roadmap covering mathematical foundations, hands-on programming tutorials, rigorous practice exams, and production-grade projects.
+ </p>
+ 
+ <!-- Overall Course Progress Widget -->
+ <div style="max-width: 450px; margin: 0 auto; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-muted);">
+ <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-family:var(--font-display); margin-bottom:6px;">
+ <span>OVERALL COURSE COMPLETION</span>
+ <span id="overall-progress-text">0%</span>
+ </div>
+ <div class="telemetry-progress-bg">
+ <div id="overall-progress-bar" class="telemetry-progress-fill" style="width: 0%;"></div>
+ </div>
+ </div>
+ </div>
+ </header>
+
+ <!-- Dashboard Grid -->
+ <main class="container">
+ 
+ <!-- Section 1: Full Course Materials -->
+ <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--accent-teal); padding-left: 10px;">
+ I. FULL COURSE MATERIALS
+ </h2>
+ <div class="cards-grid" style="margin-bottom: 3.5rem;">
+ 
+ <a class='premium-card' href='/started'>
+ <div>
+ <h3 class="text-gradient-gold">Getting Started</h3>
+ <p>Kickstart your journey. Set up Anaconda, master Jupyter Notebooks, and run your first machine learning pipelines.</p>
+ </div>
+ <div class="card-meta">
+ <span> 4 Lectures</span>
+ <span id="status-started" class="badge badge-purple">0% Done</span>
+ </div>
+ </a>
+
+ <a class='premium-card' href='/pythonbasic'>
+ <div>
+ <h3>Python for ML</h3>
+ <p>Master variables, control loops, custom classes, and the essential data science stack: NumPy, Pandas, and Matplotlib.</p>
+ </div>
+ <div class="card-meta">
+ <span> 6 Lectures</span>
+ <span id="status-python" class="badge badge-purple">0% Done</span>
+ </div>
+ </a>
+
+ <a class='premium-card' href='/machinelearning'>
+ <div>
+ <h3>ML Foundations</h3>
+ <p>Deep dive into machine learning theory, learn the bias-variance trade-off, and build a K-Nearest Neighbors classifier.</p>
+ </div>
+ <div class="card-meta">
+ <span> 3 Lectures</span>
+ <span id="status-ml" class="badge badge-purple">0% Done</span>
+ </div>
+ </a>
+
+ <a class='premium-card' href='/machinelerningwithlecture'>
+ <div>
+ <h3>Lectures & Videos</h3>
+ <p>Our complete core curriculum: 37 comprehensive lectures spanning supervised regression, encoding, trees, SVMs, and clustering.</p>
+ </div>
+ <div class="card-meta">
+ <span> 37 Lectures</span>
+ <span id="status-lectures" class="badge badge-purple">0% Done</span>
+ </div>
+ </a>
+
+ </div>
+
+ <!-- Section 2: Interactive Practice Tests -->
+ <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--accent-purple); padding-left: 10px;">
+ II. COGNITIVE TESTING CENTER
+ </h2>
+ <div class="cards-grid" style="margin-bottom: 3.5rem;">
+ 
+ <a class='premium-card' href='/theroy' style='border-color: rgba(139, 92, 246, 0.2);'>
+ <div>
+ <h3 style="color: var(--accent-purple);">Theory Practice Tests</h3>
+ <p>Test your understanding of algorithmic mathematical formulations, trade-offs, and conceptual boundaries over 17 chapters.</p>
+ </div>
+ <div class="card-meta">
+ <span> 17 Chapters · 1,000+/Ch (∞)</span>
+ <span id="stats-theory" style="color: var(--accent-teal);">No Data</span>
+ </div>
+ </a>
+
+ <a class='premium-card' href='/code' style='border-color: rgba(0, 255, 204, 0.2);'>
+ <div>
+ <h3 style="color: var(--accent-teal);">Code Practice Tests</h3>
+ <p>Evaluate your coding syntax, library parameter settings, training function implementations, and model evaluation reports.</p>
+ </div>
+ <div class="card-meta">
+ <span> 17 Chapters · 1,000+/Ch (∞)</span>
+ <span id="stats-code" style="color: var(--accent-teal);">No Data</span>
+ </div>
+ </a>
+
+ </div>
+
+ <!-- Section 3: Applied Projects -->
+ <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--accent-gold); padding-left: 10px;">
+ III. PRODUCTION LABS & PROJECTS
+ </h2>
+ <div class="cards-grid">
+ 
+ <a class='premium-card' href='/project' style='grid-column: span 2; border-color: rgba(245, 158, 11, 0.2);'>
+ <div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:flex-start; gap:1.5rem;">
+ <div style="flex:1; min-width:280px;">
+ <h3 class="text-gradient-gold" style="font-size:1.5rem; margin-bottom:0.5rem;">Travel Insurance Purchase Prediction</h3>
+ <p style="margin-bottom:0;">
+ An end-to-end production pipeline. Read the dataset, preprocess numerical and categorical variables, train ensemble models, and run predictions in an interactive sandbox.
+ </p>
+ </div>
+ <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid var(--accent-gold); padding: 1rem 1.5rem; border-radius: 12px; font-family: var(--font-display); text-align: center; min-width: 150px;">
+ <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:5px;">SANDBOX MODEL</span>
+ <strong style="color:var(--accent-gold); font-size:1.2rem;">OPERATIONAL</strong>
+ </div>
+ </div>
+ <div class="card-meta" style="margin-top:1.5rem;">
+ <span> Real-world Scikit-Learn Model</span>
+ <span style="color: var(--accent-gold);">Deploy Prediction Sandbox </span>
+ </div>
+ </a>
+
+ </div>
+
+ </main>
+
+ <footer style="margin-top: 5rem; padding: 2rem 0; border-top: 1px solid var(--border-muted); text-align: center; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display);">
+ <p>MACHINE LEARNING PORTAL &copy; 2026 // SYSTEM ARCHITECTURE STABLE</p>
+ </footer>
+
+ <script>
+ // Calculate and render all progresses
+ window.addEventListener('DOMContentLoaded', () => {
+ // Progress calculations
+ const computeProgress = (key, count) => {
+ const completed = JSON.parse(localStorage.getItem(key) || '[]');
+ const pct = count > 0 ? (completed.length / count) * 100 : 0;
+ return {
+ pct: Math.round(pct),
+ count: completed.length
+ };
+ };
+
+ const startedInfo = computeProgress('ml_completed_started', 4);
+ const pythonInfo = computeProgress('ml_completed_python', 6);
+ const mlInfo = computeProgress('ml_completed_ml', 3);
+ const lecturesInfo = computeProgress('ml_completed_lectures', 37);
+
+ // Set page indicators
+ document.getElementById('status-started').textContent = `${startedInfo.pct}% Done`;
+ document.getElementById('status-python').textContent = `${pythonInfo.pct}% Done`;
+ document.getElementById('status-ml').textContent = `${mlInfo.pct}% Done`;
+ document.getElementById('status-lectures').textContent = `${lecturesInfo.pct}% Done`;
+
+ // Overall Progress
+ const totalLectures = 4 + 6 + 3 + 37;
+ const totalCompleted = startedInfo.count + pythonInfo.count + mlInfo.count + lecturesInfo.count;
+ const overallPct = Math.round((totalCompleted / totalLectures) * 100);
+
+ document.getElementById('overall-progress-text').textContent = `${overallPct}%`;
+ document.getElementById('overall-progress-bar').style.width = `${overallPct}%`;
+
+ // Fetch practice logs
+ const getHistorySummary = (type) => {
+ // Look for any keys containing ml_type_history
+ let totalAttempts = 0;
+ for (let i = 0; i < localStorage.length; i++) {
+ const key = localStorage.key(i);
+ if (key.startsWith(`ml_${type}_history_`)) {
+ const h = JSON.parse(localStorage.getItem(key) || '[]');
+ totalAttempts += h.length;
+ }
+ }
+ return totalAttempts > 0 ? `${totalAttempts} Attempts` : "No Attempts";
+ };
+
+ document.getElementById('stats-theory').textContent = getHistorySummary('theory');
+ document.getElementById('stats-code').textContent = getHistorySummary('code');
+ });
+ </script>
+
+</body>
+</html>

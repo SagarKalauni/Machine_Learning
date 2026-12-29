@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1ced1812-13d6-4ca6-be85-8eb2999d406f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Machine Learning Videos and Lectures | ML Masterclass</title>
+ <link rel="stylesheet" href="style.css">
+ <style>
+ /* Custom video player integration styles */
+ .video-container {
+ position: relative;
+ background: #000;
+ }
+ #main-video {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+ z-index: 1;
+ }
+ #player-container {
+ z-index: 2;
+ transition: opacity 0.3s ease, background 0.3s ease;
+ background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%);
+ }
+ #player-container.playing {
+ background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.4) 100%);
+ }
+ #player-container.playing .play-btn-large {
+ opacity: 0;
+ pointer-events: none;
+ transform: scale(0.8);
+ }
+ .video-container:hover #player-container.playing {
+ background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%);
+ }
+ .video-container:hover #player-container.playing .play-btn-large {
+ opacity: 1;
+ pointer-events: auto;
+ transform: scale(1);
+ }
+ .play-btn-large {
+ transition: opacity 0.3s ease, transform 0.3s ease;
+ }
+ </style>
+</head>
+<body>
+
+ <!-- Navigation Bar -->
+ <nav class="navbar">
+ <a class='nav-brand' href='/'>
+ <div class="brand-logo">ML</div>
+ <span>ML Masterclass</span>
+ </a>
+ <ul class="nav-links">
+ <li><a href='/'>Dashboard</a></li>
+ <li><a class='active' href='/machinelerningwithlecture'>Lectures</a></li>
+ <li><a href='/practices'>Practices</a></li>
+ <li><a href='/project'>Projects</a></li>
+ </ul>
+ <div style="display:flex; align-items:center; gap:10px;">
+ <a class='btn-cyber-outline' href='/' style='padding: 0.35rem 1rem; font-size: 0.75rem;'> Back Dashboard</a>
+ </div>
+ </nav>
+
+ <!-- LMS Workspace -->
+ <main class="container">
+ <div class="glass-panel" style="margin-bottom: 2rem; padding: 1.5rem 2rem;">
+ <span class="badge badge-purple" style="margin-bottom:0.5rem;">MODULE IV</span>
+ <h1 class="text-gradient" style="font-size:1.8rem; font-weight:800;">Machine Learning Videos & Lectures</h1>
+ <p style="color:var(--text-muted); font-size:0.95rem;">The complete video lectures curriculum, covering regression, classification, trees, ensemble models, SVMs, and unsupervised clustering.</p>
+ </div>
+
+ <div class="lms-layout">
+ 
+ <!-- Video Section -->
+ <section class="video-section">
+ 
+ <!-- Interactive Player Container -->
+ <div class="video-container">
+ <video id="main-video" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 1;" playsinline></video>
+ <div class="mock-player" id="player-container" style="z-index: 2;">
+ <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-size:0.8rem; background:rgba(0,0,0,0.4); padding: 6px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
+ <span id="player-label-chapter" style="color:var(--accent-teal);">CORE CURRICULUM</span>
+ <span id="player-label-progress">SIMULATION PREPARED</span>
+ </div>
+ 
+ <div class="player-screen">
+ <div class="play-btn-large" id="btn-play-toggle">
+ <div class="play-icon" id="play-btn-icon"></div>
+ </div>
+ </div>
+ 
+ <div class="player-controls">
+ <!-- Progress Bar -->
+ <div class="progress-bar-wrapper" id="progress-wrapper">
+ <div class="player-progress" id="progress-bar" style="width: 0%;"></div>
+ </div>
+ <div class="controls-row">
+ <div class="left-controls">
+ <button class="control-btn" id="btn-play-bottom"> Play</button>
+ <span id="player-time" style="font-size:0.75rem; font-family:var(--font-display); color:var(--text-muted);">00:00 / 18:00</span>
+ </div>
+ <div class="right-controls">
+ <button class="control-btn" id="btn-speed">1.0x</button>
+ <button class="control-btn" id="btn-vol"> Vol</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Lecture Details Card -->
+ <div class="glass-panel" style="padding: 1.5rem;">
+ <h2 id="lecture-detail-title" style="font-size:1.3rem; margin-bottom:0.75rem;">1. lec-01 Introduction to Machine Learning</h2>
+ <div class="tabs-nav" style="margin-bottom: 1rem;">
+ <button class="tab-trigger active" data-tab="tab-notes">Study Notes</button>
+ <button class="tab-trigger" data-tab="tab-commands">Executable Code Snippet</button>
+ </div>
+ 
+ <div id="tab-notes" class="tab-content active">
+ <div id="lecture-detail-notes" style="color:var(--text-muted); font-size:0.95rem;">
+ <!-- Dynamic Study Notes Inject here -->
+ </div>
+ </div>
+ 
+ <div id="tab-commands" class="tab-content">
+ <div id="lecture-detail-commands" style="color:var(--text-muted); font-size:0.95rem;">
+ <!-- Dynamic Commands Inject here -->
+ </div>
+ </div>
+ </div>
+
+ </section>
+
+ <!-- Playlist Section -->
+ <aside class="playlist-panel">
+ <div class="glass-panel" style="padding: 1.5rem;">
+ <div class="playlist-header">
+ <h3 style="font-size:1.1rem;">MODULE CONTENTS</h3>
+ <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-display);" id="completed-count">0 / 37 COMPLETED</span>
+ </div>
+ 
+ <div class="playlist-items" id="playlist-container" style="margin-top: 1rem; max-height:550px;">
+ <!-- Playlist items injected here -->
+ </div>
+ </div>
+ </aside>
+
+ </div>
+ </main>
+
+ <footer style="margin-top: 5rem; padding: 2rem 0; border-top: 1px solid var(--border-muted); text-align: center; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display);">
+ <p>MACHINE LEARNING PORTAL &copy; 2026 // CORE CURRICULUM MODULE</p>
+ </footer>
+
+   
+  <script>
+ // Full list of 37 lectures
+ const lectures = [
+ {
+ title: "lec-01 Introduction to Machine Learning",
+ duration: "14:10",
+ notes: "<p>Introductory overview of the mathematical foundations of ML, parameter weights, bias, optimization goals, and testing setups.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>import sklearn\nprint(sklearn.__version__)</pre>"
+ },
+ {
+ title: "lec-02 Overview of Supervised Learning",
+ duration: "15:20",
+ notes: "<p>Examines inputs mapping to outputs under supervision. Distinguishes continuous regression from discrete classification classes.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># X is inputs, y is targets\nX = [[1], [2], [3]]\ny = [0, 0, 1]</pre>"
+ },
+ {
+ title: "Lec-03 Linear Regression",
+ duration: "18:40",
+ notes: "<p>The math of OLS (Ordinary Least Squares). Understand coefficients, intercepts, residual sum of squares (RSS), and cost optimization.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.linear_model import LinearRegression\nreg = LinearRegression().fit(X, y)</pre>"
+ },
+ {
+ title: "Lec-04 Feature Engineering: Polynomial Regression",
+ duration: "20:15",
+ notes: "<p>Learn to fit non-linear borders by raising feature degrees using PolynomialFeatures, which allows linear models to grasp curved relationships.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.preprocessing import PolynomialFeatures\npoly = PolynomialFeatures(degree=2).fit_transform(X)</pre>"
+ },
+ {
+ title: "Lec-05 Encoding Categorical Variables",
+ duration: "16:45",
+ notes: "<p>Handling textual categories. Discusses LabelEncoder for ordinal features and OneHotEncoder/dummy tables for nominal categories.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>import pandas as pd\ndf_encoded = pd.get_dummies(df, drop_first=True)</pre>"
+ },
+ {
+ title: "Lec-06 Feature Scaling",
+ duration: "12:50",
+ notes: "<p>Standardization vs. Normalization. Learn why distance-based algorithms like KNN and SVM degrade without feature scales.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.preprocessing import StandardScaler\nscaled_X = StandardScaler().fit_transform(X)</pre>"
+ },
+ {
+ title: "Lec-07 L1 vs L2 Regularization part-1",
+ duration: "19:10",
+ notes: "<p>Examines Lasso (L1) and Ridge (L2) regression theory. Lasso uses absolute coefficient values as penalties, forcing useless weights to zero.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.linear_model import Lasso\nlasso = Lasso(alpha=0.1).fit(X, y)</pre>"
+ },
+ {
+ title: "Lec-07 L1 vs L2 Regularization part-2",
+ duration: "15:30",
+ notes: "<p>Ridge regression (L2) theory. Ridge uses squared coefficient values as penalties, shrinking weights close to zero but retaining all features.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.linear_model import Ridge\nridge = Ridge(alpha=0.1).fit(X, y)</pre>"
+ },
+ {
+ title: "Lec-08 Evaluating Classification Models",
+ duration: "22:15",
+ notes: "<p>Understanding indicators of model performance. Introduces the Confusion Matrix, Accuracy ratios, and the Precision equation.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.metrics import confusion_matrix\nprint(confusion_matrix(y_true, y_pred))</pre>"
+ },
+ {
+ title: "Lec-08 Evaluating Classification Models part-2",
+ duration: "18:20",
+ notes: "<p>Focuses on Recall, F1-scores (harmonic mean of Precision/Recall), and ROC-AUC curve distributions to analyze threshold tradeoffs.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.metrics import classification_report\nprint(classification_report(y_true, y_pred))</pre>"
+ },
+ {
+ title: "Lec-09 Logistic Regression background",
+ duration: "21:05",
+ notes: "<p>The sigmoid activation function. Maps weights score outcomes to values between 0 and 1 representing probability.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Math equation: P(y=1|x) = 1 / (1 + exp(-z))</pre>"
+ },
+ {
+ title: "Lec-09 Logistic Regression coding",
+ duration: "16:40",
+ notes: "<p>Coding Logistic Regression models using scikit-learn. Setting parameter strengths and inspecting predictions probabilities.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.linear_model import LogisticRegression\nlog_reg = LogisticRegression().fit(X, y)</pre>"
+ },
+ {
+ title: "Lec-10 KNN classifier",
+ duration: "15:10",
+ notes: "<p>Introduction to instance-based classifiers. Finding K closest coordinates to perform voting selections.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.neighbors import KNeighborsClassifier\nknn = KNeighborsClassifier(n_neighbors=3)</pre>"
+ },
+ {
+ title: "Lec-10 KNN classifier Part-2",
+ duration: "14:20",
+ notes: "<p>Selecting distance metrics. Euclidean vs. Manhattan formulations and their impact on multidimensional grids.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Euclidean distance: sqrt(sum((x1 - x2)^2))</pre>"
+ },
+ {
+ title: "Lec-10 KNN classifier Part-3",
+ duration: "13:50",
+ notes: "<p>Tuning K. High K decreases model complexity and increases bias; low K increases variance and risks overfitting.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Plot training vs testing scores across different K values</pre>"
+ },
+ {
+ title: "Lec-11 Titanic Dataset (KNN & Logistic)",
+ duration: "24:30",
+ notes: "<p>Case Study: Titanic Dataset. Preprocess missing values, encode columns, train KNN & Logistic Regression, and compare results.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Load passenger details, impute missing Age values with the median</pre>"
+ },
+ {
+ title: "Lec-12 Decision Tree (part-1)",
+ duration: "17:15",
+ notes: "<p>How Decision Trees split nodes. Introduces Gini Impurity and Entropy metrics to measure separation quality.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.tree import DecisionTreeClassifier\ntree = DecisionTreeClassifier()</pre>"
+ },
+ {
+ title: "Lec-12 Decision Tree (part-2)",
+ duration: "16:40",
+ notes: "<p>Information Gain calculations. How the model selects feature divisions that reduce entropy the most.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Info Gain = Entropy(Parent) - Sum(Weighted Entropy(Children))</pre>"
+ },
+ {
+ title: "Lec-12 Decision Tree (part-3)",
+ duration: "15:20",
+ notes: "<p>Controlling tree growth. Setting max_depth, min_samples_split, and pruning leaves to avoid high variance.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>tree = DecisionTreeClassifier(max_depth=4, min_samples_leaf=5)</pre>"
+ },
+ {
+ title: "Lec-13 Decision Tree on Titanic Dataset",
+ duration: "20:55",
+ notes: "<p>Fitting decision tree models on passenger survival rates. Visualizing root branches and node breakdowns.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.tree import plot_tree\nplot_tree(tree, feature_names=features)</pre>"
+ },
+ {
+ title: "Lec-14 Voting Classifier",
+ duration: "18:10",
+ notes: "<p>Ensemble systems. Learn how combining predictions of multiple models improves accuracy. Compares hard voting to soft voting.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.ensemble import VotingClassifier\nensemble = VotingClassifier(estimators=[('lr', lr), ('knn', knn)], voting='soft')</pre>"
+ },
+ {
+ title: "Lec-15 Voting Classifier on Titanic Dataset",
+ duration: "21:40",
+ notes: "<p>Practical deployment of a Voting Classifier. Ensembling trees, logistic regressors, and KNN to push accuracy scores.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>ensemble.fit(X_train, y_train)\nprint(ensemble.score(X_test, y_test))</pre>"
+ },
+ {
+ title: "Lec-16 Bootstrap (part-0)",
+ duration: "14:15",
+ notes: "<p>Bootstrapping statistical theory. Creating multiple subsets of data by sampling from original pools with replacement.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.utils import resample\nboot_X, boot_y = resample(X, y, replace=True)</pre>"
+ },
+ {
+ title: "Lec-16 Bagging and Random Forest (part-1)",
+ duration: "19:50",
+ notes: "<p>Bagging (Bootstrap Aggregating) concept. Averaging independent tree predictions to reduce overall model variance.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.ensemble import BaggingClassifier\nbagging = BaggingClassifier(KNeighborsClassifier(), max_samples=0.5)</pre>"
+ },
+ {
+ title: "Lec-16 Bagging and Random Forest (part-2)",
+ duration: "22:30",
+ notes: "<p>Random Forest algorithm. Combines bagging with random feature selection at splits to ensure trees are decorrelated.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.ensemble import RandomForestClassifier\nrf = RandomForestClassifier(n_estimators=100)</pre>"
+ },
+ {
+ title: "Lec-17 Support Vector Machine theory-1",
+ duration: "18:50",
+ notes: "<p>Introduction to SVM. Maximizing boundary margins between classes. Locating support vectors that define margins.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.svm import SVC\nsvm = SVC(kernel='linear')</pre>"
+ },
+ {
+ title: "Lec-17 Support Vector Machine theory-2",
+ duration: "17:10",
+ notes: "<p>Regularization in SVM. Explaining the C parameter, soft margins, and handling trade-offs between margins and errors.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># High C: strict margin, risks overfitting. Low C: wider margin, tolerates errors.</pre>"
+ },
+ {
+ title: "Lec-17 Support Vector Machine theory-3",
+ duration: "19:25",
+ notes: "<p>The Kernel Trick. Projecting coordinate coordinates to higher dimensions to resolve non-linear separation boundaries.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Common kernels: 'linear', 'poly', 'rbf' (radial basis function), 'sigmoid'</pre>"
+ },
+ {
+ title: "Lec-17 Support Vector Machine coding part-1",
+ duration: "18:40",
+ notes: "<p>Coding SVM regressions. Fitting linear boundary vectors and inspecting prediction matrices.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>svm_model = SVC(kernel='linear', C=1.0).fit(X_train, y_train)</pre>"
+ },
+ {
+ title: "Lec-18 Support Vector Machine coding part-2",
+ duration: "16:20",
+ notes: "<p>Fitting RBF kernel SVMs. Tuning the gamma parameter which defines the radius of influence of support vectors.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>svm_rbf = SVC(kernel='rbf', C=10.0, gamma=0.1).fit(X_train, y_train)</pre>"
+ },
+ {
+ title: "Lec-19 Support Vector Machine coding part-3",
+ duration: "15:40",
+ notes: "<p>Tuning hyperparameters C and Gamma simultaneously. Observing modifications in decision surfaces.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Visualizing decisions boundaries using contour meshgrids</pre>"
+ },
+ {
+ title: "Lec-20 Support Vector Machine coding part-4",
+ duration: "14:50",
+ notes: "<p>Applying Support Vector Classifiers to real-world categorical datasets. Comparing metrics to decision tree ensembles.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>svm_score = svm_rbf.score(X_test, y_test)</pre>"
+ },
+ {
+ title: "Lec-21 Cross validation (CV) theory",
+ duration: "18:15",
+ notes: "<p>K-Fold Cross Validation concepts. Splitting data into K folds to validate metrics on each fold, avoiding split bias.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># K-Fold: data is divided into K parts, each part acts as testing set once</pre>"
+ },
+ {
+ title: "Lec-21 Cross validation (CV) Coding",
+ duration: "16:50",
+ notes: "<p>Executing cross validation splits in scikit-learn. Parsing score arrays to compute standard deviations.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.model_selection import cross_val_score\nscores = cross_val_score(rf, X, y, cv=5)</pre>"
+ },
+ {
+ title: "Lec-22 GridsearchCV (Imp for project)",
+ duration: "23:45",
+ notes: "<p>GridSearchCV algorithms. Exhaustively running models across parameter coordinate meshes to locate optimal setups.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.model_selection import GridSearchCV\ngrid = GridSearchCV(SVC(), param_grid={'C': [0.1, 1, 10], 'kernel': ['linear', 'rbf']})</pre>"
+ },
+ {
+ title: "Lec- 23 Unsupervised Machine Learning",
+ duration: "20:30",
+ notes: "<p>Introduction to Unsupervised pipelines. Explaining clustering, associations, and dimensionality reduction structures.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'># Unlike supervised, unsupervised takes X and finds clusters without y</pre>"
+ },
+ {
+ title: "Lec-24 K-mean clustering",
+ duration: "22:10",
+ notes: "<p>K-Means Clustering. Minimizing inertia within clusters. Determining optimal K using the Elbow method.</p>",
+ commands: "<pre style='color:var(--accent-teal); font-family:monospace;'>from sklearn.cluster import KMeans\nkmeans = KMeans(n_clusters=3).fit(X)</pre>"
+ }
+ ];
+
+ const videoFiles = [
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Intro.to.Machine.learning.lec-01.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-02.Overview.of.supervise.learning.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-03.Linear.regression.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Feature.Engineering-Polynomail.Regression.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Encoding.Categorical.Variables.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-06.Feature.Scaling.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-07.L1.vs.L2.Regularization.part-1.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/L1.vs.L2.Regularization.part-2.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-08.Classification.metric.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-08.Classification.Metric.part-2.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-09.Logistic.Regression.model.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-09.Logistic.Regression.part-02.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/KNN.algorithm.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Knn.algorithm.coding.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Machine.Learning.Basic.-03.Dem.KNN.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Titanic.Dataset.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Decision.Tree.part-1.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Decision.Tree.part-.2.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Decision.Tree.final.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Decision.tree.in.tatinic.dataset.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Voting.Classifier.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Voting.Classifier.on.titanic.dataset.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Bootstrap.Intro.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Bagging.and.Random.Forest.part-1.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Bagging.and.RF.part-2.coding.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Support.Vector.Machine.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/SVM.kernal.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/rbf.kernal.svm.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/SVM.coding.part-1.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Support.vector.machine.coding.2.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/SVM.bonus.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/OVO.svm.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Lec-21.CV.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/CV.part-2.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/gridsearchCV.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Unsupervised.ML.mp4",
+ "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/K-mean.clustering.coding.mp4"
+ ];
+
+ // Bind video URLs dynamically
+ lectures.forEach((lec, idx) => {
+ lec.videoUrl = videoFiles[idx];
+ });
+
+ let activeIndex = 0;
+ let completedList = JSON.parse(localStorage.getItem('ml_completed_lectures') || '[]');
+ 
+ // Player state variables
+ let playSpeed = 1.0;
+ let audioCtx = null;
+
+ // Elements
+ const video = document.getElementById('main-video');
+ const playlistContainer = document.getElementById('playlist-container');
+ const titleEl = document.getElementById('lecture-detail-title');
+ const notesEl = document.getElementById('lecture-detail-notes');
+ const commandsEl = document.getElementById('lecture-detail-commands');
+ 
+ const playBtnLarge = document.getElementById('btn-play-toggle');
+ const playBtnIcon = document.getElementById('play-btn-icon');
+ const playBtnBottom = document.getElementById('btn-play-bottom');
+ const speedBtn = document.getElementById('btn-speed');
+ 
+ const progressBar = document.getElementById('progress-bar');
+ const progressWrapper = document.getElementById('progress-wrapper');
+ const playerTime = document.getElementById('player-time');
+ const completedCountEl = document.getElementById('completed-count');
+
+ // Web Audio Synthesizer
+ function beep(freq, type, duration) {
+ try {
+ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+ if (audioCtx.state === 'suspended') audioCtx.resume();
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.type = type || 'sine';
+ osc.frequency.value = freq;
+ gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start();
+ osc.stop(audioCtx.currentTime + duration);
+ } catch(e) {}
+ }
+
+ function renderPlaylist() {
+ playlistContainer.innerHTML = '';
+ lectures.forEach((lec, idx) => {
+ const isActive = idx === activeIndex;
+ const isCompleted = completedList.includes(idx);
+ 
+ const item = document.createElement('div');
+ item.className = `playlist-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+ item.innerHTML = `
+ <span class="item-index">${idx + 1}</span>
+ <div class="item-details">
+ <div class="item-title">${lec.title}</div>
+ <div class="item-meta">Duration: ${lec.duration}</div>
+ </div>
+ <div class="check-wrapper">
+ <div class="check-circle" onclick="toggleComplete(event, ${idx})"></div>
+ </div>
+ `;
+ 
+ item.onclick = (e) => {
+ if (e.target.classList.contains('check-circle')) return;
+ selectLecture(idx);
+ };
+ 
+ playlistContainer.appendChild(item);
+ });
+
+ completedCountEl.textContent = `${completedList.length} / ${lectures.length} COMPLETED`;
+ }
+
+ function selectLecture(idx) {
+ activeIndex = idx;
+ beep(500, 'sine', 0.08);
+ 
+ // Update details
+ titleEl.textContent = lectures[idx].title;
+ notesEl.innerHTML = lectures[idx].notes;
+ commandsEl.innerHTML = lectures[idx].commands;
+
+ // Reset teaser state for new lecture
+ teaserInitialized = false;
+
+ // Load video source
+ video.src = lectures[idx].videoUrl;
+ video.load();
+ video.playbackRate = playSpeed;
+
+ // Reset controls
+ progressBar.style.width = '0%';
+ playerTime.textContent = `00:00 / ${lectures[idx].duration}`;
+ document.getElementById('player-label-progress').textContent = "VIDEO READY";
+ 
+ // Reset play icon back to triangle
+ playBtnBottom.textContent = " Play";
+ playBtnIcon.className = 'play-icon';
+ playBtnIcon.style = '';
+
+ renderPlaylist();
+ 
+ // Scroll current item into playlist view if needed
+ const activeEl = playlistContainer.children[idx];
+ if (activeEl) {
+ activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ }
+ }
+
+ function toggleComplete(e, idx) {
+ e.stopPropagation();
+ beep(600, 'sine', 0.1);
+ 
+ if (completedList.includes(idx)) {
+ completedList = completedList.filter(i => i !== idx);
+ } else {
+ completedList.push(idx);
+ }
+ 
+ localStorage.setItem('ml_completed_lectures', JSON.stringify(completedList));
+ renderPlaylist();
+ }
+
+         // Video events setup
+    video.onplay = () => {
+      document.getElementById('player-container').classList.add('playing');
+      playBtnBottom.textContent = "Pause";
+      playBtnIcon.className = '';
+      playBtnIcon.style.width = '20px';
+      playBtnIcon.style.height = '20px';
+      playBtnIcon.style.border = 'none';
+      playBtnIcon.style.borderLeft = '6px solid #fff';
+      playBtnIcon.style.borderRight = '6px solid #fff';
+      document.getElementById('player-label-progress').textContent = "LECTURE PLAYING";
+    };
+
+    video.onpause = () => {
+      document.getElementById('player-container').classList.remove('playing');
+      playBtnBottom.textContent = "Play";
+      playBtnIcon.className = 'play-icon';
+      playBtnIcon.style = '';
+      document.getElementById('player-label-progress').textContent = "PAUSED";
+    };
+
+    video.onended = () => {
+      document.getElementById('player-container').classList.remove('playing');
+      playBtnBottom.textContent = "Play";
+      playBtnIcon.className = 'play-icon';
+      playBtnIcon.style = '';
+      document.getElementById('player-label-progress').textContent = "COMPLETED";
+      
+      if (!completedList.includes(activeIndex)) {
+        completedList.push(activeIndex);
+        localStorage.setItem('ml_completed_lectures', JSON.stringify(completedList));
+        beep(880, 'sine', 0.15);
+        setTimeout(() => beep(1320, 'sine', 0.2), 100);
+        alert('Lecture "' + lectures[activeIndex].title + '" finished! Synaptic connections updated.');
+      }
+      renderPlaylist();
+    };
+
+    // VIP Access Control State & 10-Second Free Trial Limit
+    function checkFullAccess() {
+      return localStorage.getItem('ml_unlocked_full_access') === 'true';
+    }
+
+    function lockAndShowModal() {
+      video.pause();
+      if (document.getElementById('player-container')) {
+        document.getElementById('player-container').classList.remove('playing');
+      }
+      const modal = document.getElementById('access-modal');
+      if (modal) modal.classList.add('active');
+      const input = document.getElementById('access-code-input');
+      if (input) setTimeout(() => input.focus(), 100);
+    }
+
+    function unlockFullAccess() {
+      const input = document.getElementById('access-code-input');
+      const modal = document.getElementById('access-modal');
+      const err = document.getElementById('access-modal-error');
+      const code = input ? input.value.trim().toUpperCase() : '';
+      if (code === 'ML2026' || code === 'MASTERCLASS2026') {
+        localStorage.setItem('ml_unlocked_full_access', 'true');
+        if (modal) modal.classList.remove('active');
+        if (err) err.textContent = '';
+        beep(880, 'sine', 0.15);
+        setTimeout(() => beep(1320, 'sine', 0.25), 100);
+        video.play().catch(e => console.log(e));
+      } else {
+        if (err) err.innerHTML = 'Invalid Passcode. Reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.';
+        beep(200, 'sawtooth', 0.2);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'btn-unlock-access') {
+        unlockFullAccess();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.target && e.target.id === 'access-code-input' && e.key === 'Enter') {
+        unlockFullAccess();
+      }
+    });
+
+    video.ontimeupdate = () => {
+      if (!video.duration) return;
+
+      // 10-Second Free Trial Limit: Stop at 10.0 seconds if not VIP
+      if (!checkFullAccess()) {
+        if (video.currentTime >= 10) {
+          if (!video.paused) {
+            video.pause();
+            lockAndShowModal();
+          }
+          const pct = (10 / video.duration) * 100;
+          progressBar.style.width = pct + '%';
+          const curM = Math.floor(10 / 60).toString().padStart(2, '0');
+          const curS = Math.floor(10 % 60).toString().padStart(2, '0');
+          playerTime.textContent = curM + ':' + curS + ' / ' + lectures[activeIndex].duration;
+          return;
+        }
+      }
+
+      const pct = (video.currentTime / video.duration) * 100;
+      progressBar.style.width = pct + '%';
+      
+      const curM = Math.floor(video.currentTime / 60).toString().padStart(2, '0');
+      const curS = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+      playerTime.textContent = curM + ':' + curS + ' / ' + lectures[activeIndex].duration;
+    };
+
+    function togglePlay() {
+      if (!checkFullAccess() && video.currentTime >= 10) {
+        lockAndShowModal();
+        return;
+      }
+      if (video.paused) {
+        video.play().catch(err => console.log("Play failed: ", err));
+        beep(700, 'sine', 0.08);
+      } else {
+        video.pause();
+        beep(400, 'sine', 0.08);
+      }
+    }
+
+    playBtnLarge.onclick = togglePlay;
+    playBtnBottom.onclick = togglePlay;
+
+    // Enable toggling play/pause by clicking on the player screen itself (excluding controls)
+    document.querySelector('.player-screen').onclick = (e) => {
+      if (e.target.id === 'btn-play-toggle' || e.target.id === 'play-btn-icon') return;
+      togglePlay();
+    };
+
+    speedBtn.onclick = () => {
+      beep(500, 'sine', 0.05);
+      if (playSpeed === 1.0) {
+        playSpeed = 1.5;
+      } else if (playSpeed === 1.5) {
+        playSpeed = 2.0;
+      } else {
+        playSpeed = 1.0;
+      }
+      speedBtn.textContent = playSpeed.toFixed(1) + 'x';
+      video.playbackRate = playSpeed;
+    };
+
+    const volBtn = document.getElementById('btn-vol');
+    volBtn.onclick = () => {
+      beep(500, 'sine', 0.05);
+      if (video.muted) {
+        video.muted = false;
+        volBtn.textContent = "Vol";
+      } else {
+        video.muted = true;
+        volBtn.textContent = "Mute";
+      }
+    };
+
+    progressWrapper.onclick = (e) => {
+      if (!checkFullAccess()) {
+        lockAndShowModal();
+        return;
+      }
+      const rect = progressWrapper.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      const pct = clickX / width;
+      if (video.duration) {
+        video.currentTime = pct * video.duration;
+      }
+    };
+
+    // Tabs toggle logic
+    document.querySelectorAll('.tab-trigger').forEach(tab => {
+      tab.onclick = (e) => {
+        beep(500, 'sine', 0.05);
+        const target = e.target.dataset.tab;
+        
+        document.querySelectorAll('.tab-trigger').forEach(t => t.classList.toggle('active', t === e.target));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === target));
+      };
+    });
+
+    // Init page
+    selectLecture(0);
+  </script>
+
+ 
+
+  <!-- VIP Access Control Modal Popup -->
+  <div id="access-modal" class="access-modal-overlay">
+    <div class="access-modal-card">
+      <div class="access-modal-icon">VIP</div>
+      <h3 class="access-modal-title">VIP Lecture Access Required</h3>
+      <p class="access-modal-desc">You have completed the 10-second free trial preview. Enter your VIP Access Code to unlock full video lectures and study notes, or reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.</p>
+      <div class="access-input-group">
+        <input type="text" id="access-code-input" class="access-input" placeholder="ENTER VIP ACCESS CODE" autocomplete="off">
+        <button id="btn-unlock-access" class="access-btn-unlock">Unlock</button>
+      </div>
+      <div id="access-modal-error" class="access-modal-error"></div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+
+

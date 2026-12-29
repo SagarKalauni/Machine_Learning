@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1ced1812-13d6-4ca6-be85-8eb2999d406f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Practices Dashboard | ML Masterclass</title>
+ <link rel="stylesheet" href="style.css">
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+ <!-- Navigation Bar -->
+ <nav class="navbar">
+ <a class='nav-brand' href='/'>
+ <div class="brand-logo">ML</div>
+ <span>ML Masterclass</span>
+ </a>
+ <ul class="nav-links">
+ <li><a href='/'>Dashboard</a></li>
+ <li><a href='/started'>Get Started</a></li>
+ <li><a class='active' href='/practices'>Practices</a></li>
+ <li><a href='/project'>Projects</a></li>
+ </ul>
+ <div style="display:flex; align-items:center; gap:10px;">
+ <a class='btn-cyber-outline' href='/' style='padding: 0.35rem 1rem; font-size: 0.75rem;'> Back Dashboard</a>
+ </div>
+ </nav>
+
+ <!-- Title Panel -->
+ <header class="container" style="margin-top: 3rem;">
+ <div class="glass-panel glow-border-teal" style="padding: 2.5rem 2rem;">
+ <span class="badge badge-teal" style="margin-bottom:0.5rem;">COGNITIVE TESTING NODE</span>
+ <h1 class="text-gradient" style="font-size:2.2rem; font-weight:900;">ML Practice Core</h1>
+ <p style="color:var(--text-muted); font-size:1rem; max-width:720px; margin-top:0.5rem;">
+ Assess your knowledge schemas across 17 distinct chapters with 1,000+ unique, dynamically generated questions per chapter (unlimited practice). Choose between theoretical conceptual evaluations or practical programming code testing.
+ </p>
+ </div>
+ </header>
+
+ <!-- Core Content Grid -->
+ <main class="container">
+ <div class="lms-layout" style="grid-template-columns: 1.2fr 1fr;">
+ 
+ <!-- Selector Cards -->
+ <section style="display:flex; flex-direction:column; gap:2rem;">
+ 
+ <div class="glass-panel" style="display:flex; gap:1.5rem; flex-direction:column; position:relative;">
+ <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+ <div>
+ <span class="badge badge-purple" style="margin-bottom:0.5rem;">CONCEPT MAPPING</span>
+ <h2 style="font-size:1.4rem; color:#fff; font-family:var(--font-display);">Theory Practice Tests</h2>
+ <p style="color:var(--text-muted); font-size:0.95rem; margin-top:0.5rem;">
+ Evaluate formulas, modeling constraints, biases, trade-offs, and math algorithms spanning supervised regression, trees, SVMs, and unsupervised clusters.
+ </p>
+ </div>
+ <div style="font-family:var(--font-display); text-align:right;">
+ <span style="font-size:0.75rem; color:var(--text-muted); display:block;">ATTEMPTS</span>
+ <strong style="color:var(--accent-purple); font-size:1.5rem;" id="attempts-theory">0</strong>
+ </div>
+ </div>
+ <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.05); padding-top:1rem; margin-top:0.5rem;">
+ <div style="font-size:0.8rem; color:var(--text-muted);">
+ Average Stability: <span id="avg-stability-theory" style="color:var(--accent-teal); font-weight:bold;">N/A</span>
+ </div>
+ <a class='btn-cyber' href='/theroy' style='box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);'>Boot Theory Test</a>
+ </div>
+ </div>
+
+ <div class="glass-panel" style="display:flex; gap:1.5rem; flex-direction:column; position:relative;">
+ <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+ <div>
+ <span class="badge badge-teal" style="margin-bottom:0.5rem;">SYNTAX & IMPLEMENTATION</span>
+ <h2 style="font-size:1.4rem; color:#fff; font-family:var(--font-display);">Code Practice Tests</h2>
+ <p style="color:var(--text-muted); font-size:0.95rem; margin-top:0.5rem;">
+ Validate actual scikit-learn setups, parameter options (e.g. C, max_depth, n_neighbors), data preprocessors, and metric evaluations in Python.
+ </p>
+ </div>
+ <div style="font-family:var(--font-display); text-align:right;">
+ <span style="font-size:0.75rem; color:var(--text-muted); display:block;">ATTEMPTS</span>
+ <strong style="color:var(--accent-teal); font-size:1.5rem;" id="attempts-code">0</strong>
+ </div>
+ </div>
+ <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.05); padding-top:1rem; margin-top:0.5rem;">
+ <div style="font-size:0.8rem; color:var(--text-muted);">
+ Average Stability: <span id="avg-stability-code" style="color:var(--accent-teal); font-weight:bold;">N/A</span>
+ </div>
+ <a class='btn-cyber-outline' href='/code'>Boot Code Test</a>
+ </div>
+ </div>
+
+ </section>
+
+ <!-- Analytics Column -->
+ <aside class="glass-panel" style="display:flex; flex-direction:column; gap:1.5rem;">
+ <h3 style="font-size:1.1rem; border-bottom:1px solid var(--border-muted); padding-bottom:0.75rem;">COGNITIVE TRAJECTORY PROFILE</h3>
+ 
+ <div style="height: 250px; position: relative;">
+ <canvas id="practices-summary-chart"></canvas>
+ </div>
+ 
+ <div style="background:rgba(255,255,255,0.02); padding:1rem; border-radius:12px; border:1px solid var(--border-muted); font-size:0.85rem; color:var(--text-muted); line-height:1.5;">
+ <strong style="color:#fff; display:block; margin-bottom:5px; font-family:var(--font-display);">SYSTEM NOTES</strong>
+ Stability is calculated based on accuracy rates penalizing answers that exhibit high entropy distributions. Maintain regular testing epochs to stabilize knowledge schemas.
+ </div>
+ </aside>
+
+ </div>
+ </main>
+
+ <footer style="margin-top: 5rem; padding: 2rem 0; border-top: 1px solid var(--border-muted); text-align: center; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display);">
+ <p>MACHINE LEARNING PORTAL &copy; 2026 // PRACTICES SYSTEM</p>
+ </footer>
+
+ <script>
+ window.addEventListener('DOMContentLoaded', () => {
+ // Gather statistics from localStorage
+ const getHistoryStats = (type) => {
+ let attempts = 0;
+ let sumStability = 0;
+ let maxScorePct = 0;
+ 
+ for (let i = 0; i < localStorage.length; i++) {
+ const key = localStorage.key(i);
+ if (key.startsWith(`ml_${type}_history_`)) {
+ const h = JSON.parse(localStorage.getItem(key) || '[]');
+ attempts += h.length;
+ h.forEach(attempt => {
+ sumStability += attempt.stability;
+ if (attempt.scorePct > maxScorePct) maxScorePct = attempt.scorePct;
+ });
+ }
+ }
+ 
+ return {
+ attempts,
+ avgStability: attempts > 0 ? Math.round(sumStability / attempts) : 0,
+ bestScore: maxScorePct
+ };
+ };
+
+ const theoryStats = getHistoryStats('theory');
+ const codeStats = getHistoryStats('code');
+
+ // Update UI numbers
+ document.getElementById('attempts-theory').textContent = theoryStats.attempts;
+ document.getElementById('attempts-code').textContent = codeStats.attempts;
+
+ if (theoryStats.attempts > 0) {
+ document.getElementById('avg-stability-theory').textContent = `${theoryStats.avgStability}%`;
+ }
+ if (codeStats.attempts > 0) {
+ document.getElementById('avg-stability-code').textContent = `${codeStats.avgStability}%`;
+ }
+
+ // Draw summary Chart
+ const ctx = document.getElementById('practices-summary-chart').getContext('2d');
+ new Chart(ctx, {
+ type: 'bar',
+ data: {
+ labels: ['Theory Tests', 'Code Tests'],
+ datasets: [
+ {
+ label: 'Avg Stability (%)',
+ data: [theoryStats.avgStability, codeStats.avgStability],
+ backgroundColor: ['rgba(139, 92, 246, 0.6)', 'rgba(0, 255, 204, 0.6)'],
+ borderColor: ['#8b5cf6', '#00ffcc'],
+ borderWidth: 1.5
+ },
+ {
+ label: 'Best Score Accuracy (%)',
+ data: [theoryStats.bestScore, codeStats.bestScore],
+ backgroundColor: ['rgba(139, 92, 246, 0.2)', 'rgba(0, 255, 204, 0.2)'],
+ borderColor: ['rgba(139, 92, 246, 0.5)', 'rgba(0, 255, 204, 0.5)'],
+ borderWidth: 1.5
+ }
+ ]
+ },
+ options: {
+ responsive: true,
+ maintainAspectRatio: false,
+ scales: {
+ y: {
+ grid: { color: 'rgba(255, 255, 255, 0.05)' },
+ ticks: { color: '#94a3b8' },
+ max: 100,
+ min: 0
+ },
+ x: {
+ grid: { display: false },
+ ticks: { color: '#94a3b8' }
+ }
+ },
+ plugins: {
+ legend: {
+ labels: { color: '#94a3b8', font: { size: 10 } }
+ }
+ }
+ }
+ });
+ });
+ </script>
+
+</body>
+</html>
