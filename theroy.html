@@ -2,13 +2,9 @@
 <html lang="en">
 <head>
  <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1ced1812-13d6-4ca6-be85-8eb2999d406f
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Theory Practice Tests | ML Masterclass</title>
+ <title>Theory Practice &amp; Mock Exams | ML Masterclass</title>
  <link rel="stylesheet" href="style.css">
- <!-- Load Chart.js for Cognitive Reports -->
  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -23,142 +19,153 @@
  <li><a href='/'>Dashboard</a></li>
  <li><a href='/started'>Get Started</a></li>
  <li><a class='active' href='/practices'>Practices</a></li>
- <li><a href='/project'>Projects</a></li>
  </ul>
  <div style="display:flex; align-items:center; gap:10px;">
- <a class='btn-cyber-outline' href='/practices' style='padding: 0.35rem 1rem; font-size: 0.75rem;'> Back Practices</a>
+ <span id="nav-question-status" class="badge badge-purple" style="padding:0.4rem 0.85rem; font-size:0.72rem;">🔒 Passcode Required</span>
+ <a class='btn-cyber-outline' href='/practices' style='padding: 0.35rem 1rem; font-size: 0.75rem;'>Back Practices</a>
  </div>
  </nav>
 
- <!-- User Identification Screen (shows if no user in localStorage) -->
+ <!-- Student Identification & Question Passcode Gate -->
  <main class="container" id="auth-screen">
- <div class="glass-panel glow-border-purple" style="max-width: 500px; margin: 5rem auto; padding: 3rem 2rem;">
- <span class="badge badge-purple" style="margin-bottom:0.5rem;">REGISTRATION</span>
- <h2 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:1rem;">Boot Cognitive Examiner</h2>
+ <div class="glass-panel glow-border-purple" style="max-width: 520px; margin: 4.5rem auto; padding: 3rem 2.25rem;">
+ <span class="badge badge-purple" style="margin-bottom:0.65rem;">DSCI 35600 · QUESTION ACCESS GATE</span>
+ <h2 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:0.75rem;">Unlock Theory Practice &amp; Mock Exams</h2>
  <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
- Enter your credentials to initialize the tracking telemetry and save your mock epoch results.
+ Enter your student details and course question passcode once to unlock all <strong>17 sections</strong> (100 Practice Questions + 25 High-Yield Mock Exam Questions per section) across Theory and Code.
  </p>
- 
+
  <div class="form-group">
  <label for="user-name">Student Full Name</label>
- <input type="text" id="user-name" class="form-input" placeholder="e.g. Sagar Kalauni">
+ <input type="text" id="user-name" class="form-input" placeholder="e.g. Alex Morgan">
  </div>
- 
+
  <div class="form-group">
- <label for="user-phone">Phone Number (ID)</label>
- <input type="tel" id="user-phone" class="form-input" placeholder="e.g. 9841234567">
+ <label for="user-phone">Student ID / Phone</label>
+ <input type="text" id="user-phone" class="form-input" placeholder="e.g. LU-202601 or Phone">
  </div>
- 
- <button class="btn-cyber" id="btn-init" style="width: 100%; margin-top: 1rem;">
- Initialize Telemetry 
+
+ <div class="form-group" id="passcode-group">
+ <label for="question-passcode">Course Question Passcode</label>
+ <input type="password" id="question-passcode" class="form-input" placeholder="Enter Question Passcode" autocomplete="off">
+ <div id="passcode-unlocked-note" style="display:none; color:var(--success); font-size:0.8rem; margin-top:6px;">
+ ✓ Question bank already unlocked on this device.
+ </div>
+ </div>
+
+ <div id="auth-error" class="access-modal-error" style="margin-bottom:0.75rem;"></div>
+
+ <button class="btn-cyber" id="btn-init" style="width: 100%; margin-top: 0.5rem;">
+ Unlock Question Bank
  </button>
  </div>
  </main>
 
- <!-- Main Quiz Interface (hidden until authorized) -->
+ <!-- Main Quiz Interface -->
  <main class="container" id="main-interface" style="display: none;">
- 
- <!-- Top Details bar -->
- <div class="glass-panel" style="margin-bottom: 2rem; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+
+ <!-- Top Student Bar -->
+ <div class="glass-panel" style="margin-bottom: 1.5rem; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
  <div>
  <h2 style="font-size:1.1rem; color:#fff;" id="header-user">Loading Student...</h2>
- <span style="font-size:0.8rem; color:var(--text-muted);" id="header-id">Phone: 9800000000</span>
+ <span style="font-size:0.8rem; color:var(--text-muted);" id="header-id">Student ID</span>
  </div>
- <div style="display:flex; gap:1.5rem; font-family:var(--font-display); font-size:0.85rem;">
- <span id="exam-counter" style="color:var(--accent-teal);"> Attempt No: 1</span>
- <span style="color:var(--accent-purple);">Category: THEORY EVALUATION</span>
+ <div style="display:flex; gap:1.5rem; font-family:var(--font-display); font-size:0.82rem; flex-wrap:wrap; align-items:center;">
+ <span id="exam-counter" style="color:var(--accent-teal);">Attempt No: 1</span>
+ <span style="color:var(--accent-purple);">THEORY EVALUATION · 100% COURSE CONTENT</span>
  </div>
  </div>
 
- <!-- Mode Selector & Chapter Filters -->
- <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+ <!-- Quick Mode Switcher: 100-Q Practice vs 25-Q Mock Exam -->
+ <div class="mode-switch-grid">
+ <button type="button" id="mode-btn-practice" class="mode-switch-card active">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+ <span class="badge badge-teal">PRACTICE MODE</span>
+ <strong style="font-family:var(--font-display); font-size:0.8rem; color:var(--accent-teal);">100 Q · 10 / PAGE</strong>
+ </div>
+ <div style="font-weight:700; font-size:1rem; margin-bottom:0.25rem;">Section Practice Bank</div>
+ <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">100 lecture-grounded questions per section (10 pages × 10 questions) with instant verification explanations.</p>
+ </button>
+
+ <button type="button" id="mode-btn-exam" class="mode-switch-card">
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+ <span class="badge badge-gold">MOCK EXAM MODE</span>
+ <strong style="font-family:var(--font-display); font-size:0.8rem; color:var(--accent-gold);">25 IMPORTANT Q</strong>
+ </div>
+ <div style="font-weight:700; font-size:1rem; margin-bottom:0.25rem;">High-Yield Section Mock Exam</div>
+ <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">25 high-priority exam questions per section, 35-minute timer, -0.25 negative marking, and full analytics report.</p>
+ </button>
+ </div>
+
+ <!-- Section Selector & Difficulty Filter -->
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
  <div>
- <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">SELECT KNOWLEDGE DOMAIN</label>
+ <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">SELECT COURSE SECTION (17 SECTIONS)</label>
  <select id="chapter-selector" class="topic-selector">
- <option value="All">All Chapters (17 Domains · ∞ Pool)</option>
- <option value="Machine Learning Basic">1. Machine Learning Basic (1,000+)</option>
- <option value="Linear and Polynomial Regression">2. Linear and Polynomial Regression (1,000+)</option>
- <option value="Feature Engineering">3. Feature Engineering (1,000+)</option>
- <option value="Encoding Categorical Variables">4. Encoding Categorical Variables (1,000+)</option>
- <option value="Feature Scaling">5. Feature Scaling (1,000+)</option>
- <option value="L1 and L2 regularization">6. L1 and L2 regularization (1,000+)</option>
- <option value="Evaluating Classification model">7. Evaluating Classification model (1,000+)</option>
- <option value="Logistic Regression">8. Logistic Regression (1,000+)</option>
- <option value="K -nearest neighbour (KNN) Classifier">9. K-Nearest Neighbor (KNN) (1,000+)</option>
- <option value="Decision Tree Classifier">10. Decision Tree Classifier (1,000+)</option>
- <option value="Voting Classifier">11. Voting Classifier (1,000+)</option>
- <option value="Bootstrap">12. Bootstrap (1,000+)</option>
- <option value="Bagging and Random Forest">13. Bagging and Random Forest (1,000+)</option>
- <option value="Support Vector Machine">14. Support Vector Machine (1,000+)</option>
- <option value="Cross Validation">15. Cross Validation (1,000+)</option>
- <option value="Unsupervised machine learning">16. Unsupervised Machine Learning (1,000+)</option>
- <option value="K mean Clustering">17. K-Means Clustering (1,000+)</option>
+ <option value="Machine Learning Basic" selected>1. Machine Learning Basic (100 Practice / 25 Exam)</option>
+ <option value="Linear and Polynomial Regression">2. Linear and Polynomial Regression (100 Practice / 25 Exam)</option>
+ <option value="Feature Engineering">3. Feature Engineering (100 Practice / 25 Exam)</option>
+ <option value="Encoding Categorical Variables">4. Encoding Categorical Variables (100 Practice / 25 Exam)</option>
+ <option value="Feature Scaling">5. Feature Scaling (100 Practice / 25 Exam)</option>
+ <option value="L1 and L2 regularization">6. L1 and L2 Regularization (100 Practice / 25 Exam)</option>
+ <option value="Evaluating Classification model">7. Evaluating Classification Model (100 Practice / 25 Exam)</option>
+ <option value="Logistic Regression">8. Logistic Regression (100 Practice / 25 Exam)</option>
+ <option value="K -nearest neighbour (KNN) Classifier">9. K-Nearest Neighbor (KNN) (100 Practice / 25 Exam)</option>
+ <option value="Decision Tree Classifier">10. Decision Tree Classifier (100 Practice / 25 Exam)</option>
+ <option value="Voting Classifier">11. Voting Classifier (100 Practice / 25 Exam)</option>
+ <option value="Bootstrap">12. Bootstrap (100 Practice / 25 Exam)</option>
+ <option value="Bagging and Random Forest">13. Bagging and Random Forest (100 Practice / 25 Exam)</option>
+ <option value="Support Vector Machine">14. Support Vector Machine (100 Practice / 25 Exam)</option>
+ <option value="Cross Validation">15. Cross Validation (100 Practice / 25 Exam)</option>
+ <option value="Unsupervised machine learning">16. Unsupervised Machine Learning (100 Practice / 25 Exam)</option>
+ <option value="K mean Clustering">17. K-Means Clustering (100 Practice / 25 Exam)</option>
+ <option value="All">All 17 Sections Combined (Balanced Set)</option>
  </select>
  </div>
 
- <div>
- <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">TESTING MODE</label>
- <select id="mode-selector" class="topic-selector">
- <option value="practice">Practice Mode (Instant Feedback & Unlimited)</option>
- <option value="exam">Exam Mode (50 Min Timer, Negative Marks -0.25)</option>
- </select>
- </div>
-
- <div>
- <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">DIFFICULTY FILTER</label>
+ <div id="difficulty-filter-wrap">
+ <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">DIFFICULTY FILTER (PRACTICE)</label>
  <select id="difficulty-selector" class="topic-selector">
- <option value="All">All Difficulties (Balanced)</option>
+ <option value="All">All Difficulties (Balanced 100 Q)</option>
  <option value="Easy">Easy Only</option>
  <option value="Medium">Medium Only</option>
  <option value="Hard">Hard Only</option>
  </select>
  </div>
+ </div>
 
- <div>
- <label style="font-size:0.8rem; font-family:var(--font-display); color:var(--text-muted); display:block; margin-bottom:6px;">QUESTIONS PER SET</label>
- <select id="batch-selector" class="topic-selector">
- <option value="10">10 Questions (+ Load More ∞)</option>
- <option value="20" selected>20 Questions (+ Load More ∞)</option>
- <option value="50">50 Questions (+ Load More ∞)</option>
- <option value="100">100 Questions (+ Load More ∞)</option>
+ <!-- Hidden synced selector for compatibility -->
+ <select id="mode-selector" style="display:none;">
+ <option value="practice" selected>practice</option>
+ <option value="exam">exam</option>
  </select>
- </div>
- </div>
 
  <!-- Workspace Layout -->
  <div class="quiz-layout">
- 
- <!-- Questions Container -->
- <section id="quiz-container">
- <!-- Questions injected here -->
- </section>
+ <section id="quiz-container"></section>
 
- <!-- Telemetry Column -->
  <aside class="sidebar-telemetry">
- 
- <!-- Timer Widget (only shown in Exam mode) -->
  <div class="telemetry-card glow-border-purple" id="timer-card" style="display: none;">
- <h3>REMAINING TIME</h3>
- <div class="telemetry-stat" id="timer-display" style="color:var(--accent-pink);">50:00</div>
+ <h3>EXAM TIME REMAINING</h3>
+ <div class="telemetry-stat" id="timer-display" style="color:var(--accent-teal);">35:00</div>
  </div>
 
  <div class="telemetry-card">
- <h3>TELEMETRY METRICS</h3>
- <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
- <span>Pool Capacity:</span>
- <strong style="color:var(--accent-purple)">1,000+ / Ch (∞)</strong>
+ <h3>SESSION TELEMETRY</h3>
+ <div style="margin-bottom:12px;">
+ <span id="session-mode-label" class="badge badge-purple" style="font-size:0.68rem;">PRACTICE SESSION (100 Q · 10/PAGE)</span>
  </div>
  <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
- <span>Loaded Nodes:</span>
- <strong id="tele-loaded" style="color:#fff">20</strong>
+ <span>Current Page:</span>
+ <strong id="tele-page" style="color:#fff">1 / 10</strong>
  </div>
  <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
- <span>Attempted Nodes:</span>
- <strong id="tele-attempted" style="color:var(--accent-teal)">0</strong>
+ <span>Attempted:</span>
+ <strong id="tele-attempted" style="color:var(--accent-teal)">0 / 100</strong>
  </div>
  <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
- <span>Remaining Nodes:</span>
- <strong id="tele-remaining">20</strong>
+ <span>Remaining:</span>
+ <strong id="tele-remaining">100</strong>
  </div>
  </div>
 
@@ -170,152 +177,99 @@
  </div>
  </div>
 
- <button class="btn-cyber-outline" id="btn-fresh-set" style="width: 100%;">
- ↻ Generate Fresh Set
- </button>
-
  <button class="btn-cyber" id="submit-all-btn" style="width: 100%;">
- Submit Mapping
+ Finish &amp; View Analytics
  </button>
- 
+
  <button class="btn-cyber-outline" id="analysis-trigger" style="width: 100%;">
- View Analysis Panel 
+ View Analysis Panel
  </button>
-
  </aside>
-
  </div>
  </main>
 
- <!-- Analytics / Dashboard Result Modal -->
+ <!-- Analytics Modal -->
  <div class="cyber-modal" id="analytics-modal">
  <div class="cyber-modal-content">
  <button class="modal-close-btn" aria-label="Close">&times;</button>
- 
+
  <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--accent-purple); padding-bottom:1rem; margin-bottom:1.5rem; align-items:center;">
- <h2 style="font-family:var(--font-display); font-size:1.5rem;" class="text-gradient">NEURAL INTEGRITY ANALYSIS</h2>
- <span class="badge badge-purple" style="font-size:0.8rem;">STATIC MATRIX V4.1</span>
+ <h2 style="font-family:var(--font-display); font-size:1.5rem;" class="text-gradient">PERFORMANCE ANALYTICS</h2>
+ <span class="badge badge-purple" style="font-size:0.8rem;">DSCI 35600</span>
  </div>
 
- <!-- General Statistics Grid -->
  <div class="grid-analytics">
- <div class="ana-card">
- <h3>Nodes Integrity</h3>
- <div class="val" id="ana-score">0 / 20</div>
- </div>
- <div class="ana-card">
- <h3>Attempted</h3>
- <div class="val" id="ana-attempted">0</div>
- </div>
- <div class="ana-card">
- <h3>Cognitive Entropy</h3>
- <div class="val" id="ana-entropy">0.00</div>
- </div>
- <div class="ana-card">
- <h3>Neural Stability</h3>
- <div class="val" id="ana-stability" style="color:var(--accent-purple)">0.0%</div>
- </div>
- <div class="ana-card">
- <h3>Correct Count</h3>
- <div class="val" id="ana-correct" style="color:var(--success)">0</div>
- </div>
+ <div class="ana-card"><h3>Final Score</h3><div class="val" id="ana-score">0 / 25</div></div>
+ <div class="ana-card"><h3>Attempted</h3><div class="val" id="ana-attempted">0</div></div>
+ <div class="ana-card"><h3>Cognitive Entropy</h3><div class="val" id="ana-entropy">0.00</div></div>
+ <div class="ana-card"><h3>Stability</h3><div class="val" id="ana-stability" style="color:var(--accent-purple)">0.0%</div></div>
+ <div class="ana-card"><h3>Correct Count</h3><div class="val" id="ana-correct" style="color:var(--success)">0</div></div>
  </div>
 
- <!-- Tabs Navigation -->
  <div class="tabs-nav">
  <button class="tab-trigger active" data-tab="tab-mastery">Mastery Radar</button>
- <button class="tab-trigger" data-tab="tab-trajectory">Geodesic Trajectory</button>
+ <button class="tab-trigger" data-tab="tab-trajectory">Score Trajectory</button>
  <button class="tab-trigger" data-tab="tab-forecast">ML Forecast</button>
- <button class="tab-trigger" data-tab="tab-topology">Cognitive Topology</button>
- <button class="tab-trigger" data-tab="tab-voids">Void Recommendations</button>
- <button class="tab-trigger" data-tab="tab-epochs">Epoch Records</button>
+ <button class="tab-trigger" data-tab="tab-topology">Question Mesh</button>
+ <button class="tab-trigger" data-tab="tab-voids">Recommendations</button>
+ <button class="tab-trigger" data-tab="tab-epochs">Attempt History</button>
  </div>
 
- <!-- Tab Content Area -->
- 
- <!-- 1. Radar mastery -->
  <div id="tab-mastery" class="tab-content active">
  <h4 style="margin-bottom:1rem; font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Domain Knowledge Vectors</h4>
- <div style="height:350px; position:relative;">
- <canvas id="chart-radar-mastery"></canvas>
- </div>
+ <div style="height:350px; position:relative;"><canvas id="chart-radar-mastery"></canvas></div>
  </div>
 
- <!-- 2. Trajectory score -->
  <div id="tab-trajectory" class="tab-content">
- <h4 style="margin-bottom:1rem; font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Accuracy and Fisher Gain Trajectory</h4>
- <div style="height:350px; position:relative;">
- <canvas id="chart-trajectory"></canvas>
- </div>
+ <h4 style="margin-bottom:1rem; font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Accuracy &amp; Fisher Gain Trajectory</h4>
+ <div style="height:350px; position:relative;"><canvas id="chart-trajectory"></canvas></div>
  </div>
 
- <!-- 3. Forecast and Half Life -->
  <div id="tab-forecast" class="tab-content">
  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
- <div class="ana-card">
- <h3>Knowledge Velocity Slope</h3>
- <div class="val" id="forecast-velocity">+0.0%</div>
- <p style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">Forecasted accuracy adjustment per epoch</p>
+ <div class="ana-card"><h3>Velocity Slope</h3><div class="val" id="forecast-velocity">+0.0%</div></div>
+ <div class="ana-card"><h3>Retention Half-Life</h3><div class="val" id="forecast-halflife" style="color:var(--accent-gold);">0 Days</div></div>
  </div>
- <div class="ana-card">
- <h3>Memory Half-life decay</h3>
- <div class="val" id="forecast-halflife" style="color:var(--accent-gold);">0 Days</div>
- <p style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">Ebbinghaus schema retention forecast</p>
- </div>
- </div>
- <div style="height:250px; position:relative;">
- <canvas id="chart-forecast"></canvas>
- </div>
+ <div style="height:250px; position:relative;"><canvas id="chart-forecast"></canvas></div>
  </div>
 
- <!-- 4. Synaptic grid topology -->
  <div id="tab-topology" class="tab-content">
  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
- <h4 style="font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Active Synaptic Topology (100-Node Mesh)</h4>
- <span style="font-size:0.75rem; color:var(--text-muted);" id="node-spec-text">Hover nodes to read metrics...</span>
+ <h4 style="font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">100-Question Coverage Heatmap</h4>
+ <span style="font-size:0.75rem; color:var(--text-muted);" id="node-spec-text">Hover cells to inspect question status...</span>
  </div>
- <div id="neural-grid-heatmap" style="display:grid; grid-template-columns:repeat(10, 1fr); gap:6px; background:rgba(0,0,0,0.3); padding:1rem; border-radius:12px; border:1px solid var(--border-muted);">
- <!-- 100 grids elements added dynamically -->
- </div>
+ <div id="neural-grid-heatmap" style="display:grid; grid-template-columns:repeat(10, 1fr); gap:6px; background:rgba(0,0,0,0.3); padding:1rem; border-radius:12px; border:1px solid var(--border-muted);"></div>
  </div>
 
- <!-- 5. Void Recommendations -->
  <div id="tab-voids" class="tab-content">
- <h4 style="margin-bottom:1rem; font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Goal Completion Forecast</h4>
+ <h4 style="margin-bottom:1rem; font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Targeted Study Recommendations</h4>
  <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
- <span>SCHEMA HEALTH</span>
- <span id="goal-status-text">Analyzing schemas...</span>
+ <span>MASTERY HEALTH</span>
+ <span id="goal-status-text">Analyzing...</span>
  </div>
  <div class="telemetry-progress-bg" style="height:8px; margin-bottom:2rem;">
  <div id="goal-completion-progress" class="telemetry-progress-fill" style="width:0%;"></div>
  </div>
- 
- <div id="recommendation-list">
- <!-- Warnings added here -->
- </div>
+ <div id="recommendation-list"></div>
  </div>
 
- <!-- 6. Epoch Records -->
  <div id="tab-epochs" class="tab-content">
  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
- <h4 style="font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Archived Training Runs</h4>
+ <h4 style="font-family:var(--font-display); font-size:0.9rem; color:var(--accent-teal);">Archived Attempts</h4>
  <button class="btn-cyber-outline" id="toggle-all-tests" style="padding:0.25rem 0.75rem; font-size:0.75rem;">Show All</button>
  </div>
- <div class="archive-list" id="archive-history-list">
- <!-- History items added here -->
+ <div class="archive-list" id="archive-history-list"></div>
  </div>
- </div>
-
  </div>
  </div>
 
  <script src="ml_questions_core.js"></script>
  <script src="ml_questions_theory.js"></script>
  <script src="ml_questions_code.js"></script>
+ <script src="ml_questions_imscc_highyield.js"></script>
  <script src="ml_questions.js"></script>
  <script src="quiz_app.js"></script>
  <script>
- // Initialize theory quiz engine on window load
  window.addEventListener('DOMContentLoaded', () => {
  window.quiz = new MLQuizEngine('theory');
  });

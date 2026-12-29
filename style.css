@@ -1145,3 +1145,201 @@ h1, h2, h3, h4, h5, h6 {
  margin-bottom: 2rem;
  border: 1px solid rgba(0, 255, 204, 0.3);
 }
+
+/* Professional Lecture Resources Bar (PDF + Notebook + Simulator) */
+.lecture-resources-bar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 0.65rem;
+ margin: 0.85rem 0 1.25rem 0;
+ padding: 0.85rem 1rem;
+ background: rgba(255, 255, 255, 0.025);
+ border: 1px solid rgba(139, 92, 246, 0.25);
+ border-radius: 12px;
+ align-items: center;
+}
+
+.res-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 0.45rem 0.95rem;
+ border-radius: 8px;
+ font-family: var(--font-display);
+ font-size: 0.72rem;
+ font-weight: 700;
+ letter-spacing: 0.5px;
+ text-decoration: none;
+ cursor: pointer;
+ transition: var(--transition-smooth);
+}
+
+.res-btn-pdf {
+ background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(124, 58, 237, 0.4));
+ color: #fff;
+ border: 1px solid rgba(139, 92, 246, 0.65);
+}
+.res-btn-pdf:hover { background: var(--accent-purple); transform: translateY(-1px); }
+
+.res-btn-pdf-dl {
+ background: rgba(139, 92, 246, 0.1);
+ color: #c4b5fd;
+ border: 1px solid rgba(139, 92, 246, 0.35);
+}
+.res-btn-pdf-dl:hover { background: rgba(139, 92, 246, 0.25); color: #fff; }
+
+.res-btn-nb {
+ background: rgba(0, 255, 204, 0.12);
+ color: var(--accent-teal);
+ border: 1px solid rgba(0, 255, 204, 0.45);
+}
+.res-btn-nb:hover { background: rgba(0, 255, 204, 0.22); transform: translateY(-1px); }
+
+.res-btn-sim {
+ background: rgba(245, 158, 11, 0.12);
+ color: var(--accent-gold);
+ border: 1px solid rgba(245, 158, 11, 0.45);
+}
+.res-btn-sim:hover { background: rgba(245, 158, 11, 0.22); transform: translateY(-1px); }
+
+.pdf-viewer-wrap {
+ margin-bottom: 1.25rem;
+ border: 1px solid rgba(139, 92, 246, 0.45);
+ border-radius: 12px;
+ overflow: hidden;
+ background: rgba(5, 5, 20, 0.9);
+}
+
+.pdf-viewer-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 0.65rem 1rem;
+ background: rgba(139, 92, 246, 0.15);
+ border-bottom: 1px solid var(--border-muted);
+ font-family: var(--font-display);
+ font-size: 0.78rem;
+ color: #fff;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+
+.unlocked-pill {
+ background: rgba(16, 185, 129, 0.16) !important;
+ color: var(--success) !important;
+ border: 1px solid var(--success) !important;
+ box-shadow: none !important;
+}
+
+/* Mode Switcher Cards (100-Q Practice vs 25-Q Mock Exam) */
+.mode-switch-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+ gap: 1rem;
+ margin-bottom: 1.75rem;
+}
+
+.mode-switch-card {
+ text-align: left;
+ background: var(--bg-panel);
+ border: 1px solid var(--border-muted);
+ border-radius: 14px;
+ padding: 1.15rem 1.35rem;
+ cursor: pointer;
+ transition: var(--transition-smooth);
+ color: var(--text-main);
+}
+
+.mode-switch-card:hover {
+ border-color: rgba(0, 255, 204, 0.4);
+ transform: translateY(-2px);
+}
+
+.mode-switch-card.active {
+ border-color: var(--accent-teal);
+ background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(0, 255, 204, 0.08));
+ box-shadow: 0 0 22px rgba(0, 255, 204, 0.14);
+}
+
+.badge-gold {
+ background: rgba(245, 158, 11, 0.15);
+ color: var(--accent-gold);
+ border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+/* Pagination Bar (10 Questions per Page) */
+.pagination-bar {
+ padding: 1.1rem 1.4rem;
+ margin-bottom: 1.5rem;
+ display: flex;
+ flex-direction: column;
+ gap: 0.9rem;
+ border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.pagination-meta {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 0.75rem;
+}
+
+.pagination-controls {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 0.75rem;
+}
+
+.page-nav-btn {
+ padding: 0.5rem 1.1rem !important;
+ font-size: 0.76rem !important;
+}
+
+.page-nav-btn:disabled {
+ opacity: 0.35;
+ cursor: not-allowed;
+ transform: none !important;
+ box-shadow: none !important;
+}
+
+.page-pills-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ justify-content: center;
+}
+
+.page-pill {
+ min-width: 34px;
+ height: 34px;
+ border-radius: 8px;
+ border: 1px solid var(--border-muted);
+ background: rgba(255, 255, 255, 0.03);
+ color: var(--text-muted);
+ font-family: var(--font-display);
+ font-size: 0.75rem;
+ font-weight: 700;
+ cursor: pointer;
+ transition: var(--transition-smooth);
+}
+
+.page-pill:hover {
+ border-color: var(--accent-teal);
+ color: #fff;
+}
+
+.page-pill.active {
+ background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+ border-color: var(--accent-purple);
+ color: #fff;
+ box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.page-pill.completed:not(.active) {
+ border-color: var(--success);
+ color: var(--success);
+ background: rgba(16, 185, 129, 0.12);
+}

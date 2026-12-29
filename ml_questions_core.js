@@ -227,7 +227,9 @@
       .filter(q => difficulty === 'All' || q.difficulty === difficulty);
 
     if (includeCurated && curatedPool.length > 0) {
-      const maxCurated = Math.min(curatedPool.length, Math.max(2, Math.ceil(count * 0.25)));
+      const maxCurated = options.prioritizeCurated
+        ? Math.min(curatedPool.length, count)
+        : Math.min(curatedPool.length, Math.max(4, Math.ceil(count * 0.30)));
       const pickedCurated = sampleUnique(rng, curatedPool, maxCurated);
       for (const raw of pickedCurated) {
         if (results.length >= count) break;

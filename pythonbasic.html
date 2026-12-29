@@ -61,9 +61,9 @@
  <li><a href='/'>Dashboard</a></li>
  <li><a class='active' href='/pythonbasic'>Python basics</a></li>
  <li><a href='/practices'>Practices</a></li>
- <li><a href='/project'>Projects</a></li>
  </ul>
  <div style="display:flex; align-items:center; gap:10px;">
+ <button type="button" id="nav-video-unlock-btn" class="btn-cyber" style="padding: 0.35rem 1rem; font-size: 0.72rem;" onclick="window.MLResources.openVideoPasscodeModal()">🔒 Unlock Videos</button>
  <a class='btn-cyber-outline' href='/' style='padding: 0.35rem 1rem; font-size: 0.75rem;'> Back Dashboard</a>
  </div>
  </nav>
@@ -160,6 +160,7 @@
  </footer>
 
    
+  <script src="lecture_resources.js"></script>
   <script>
  // Lecture data for Python Basics
  const lectures = [
@@ -422,6 +423,7 @@ y = df_clean['Purchased']</pre>
  titleEl.textContent = `${idx + 1}. ${lectures[idx].title}`;
  notesEl.innerHTML = lectures[idx].notes;
  commandsEl.innerHTML = lectures[idx].commands;
+ if (window.MLResources) window.MLResources.renderLectureResources("pythonbasic.html", idx);
 
  // Reset teaser state for new lecture
  teaserInitialized = false;
@@ -498,7 +500,7 @@ y = df_clean['Purchased']</pre>
 
     // VIP Access Control State & 10-Second Free Trial Limit
     function checkFullAccess() {
-      return localStorage.getItem('ml_unlocked_full_access') === 'true';
+      return localStorage.getItem('ml_unlocked_videos') === 'true';
     }
 
     function lockAndShowModal() {
@@ -517,8 +519,8 @@ y = df_clean['Purchased']</pre>
       const modal = document.getElementById('access-modal');
       const err = document.getElementById('access-modal-error');
       const code = input ? input.value.trim().toUpperCase() : '';
-      if (code === 'ML2026' || code === 'MASTERCLASS2026') {
-        localStorage.setItem('ml_unlocked_full_access', 'true');
+      if (code === 'DONE') {
+        localStorage.setItem('ml_unlocked_videos', 'true'); if (window.MLResources) window.MLResources.updateNavVideoBadge();
         if (modal) modal.classList.remove('active');
         if (err) err.textContent = '';
         beep(880, 'sine', 0.15);
@@ -651,11 +653,12 @@ y = df_clean['Purchased']</pre>
   <!-- VIP Access Control Modal Popup -->
   <div id="access-modal" class="access-modal-overlay">
     <div class="access-modal-card">
-      <div class="access-modal-icon">VIP</div>
-      <h3 class="access-modal-title">VIP Lecture Access Required</h3>
-      <p class="access-modal-desc">You have completed the 10-second free trial preview. Enter your VIP Access Code to unlock full video lectures and study notes, or reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.</p>
+      <button type="button" class="modal-close-btn" aria-label="Close" onclick="window.MLResources.closeVideoPasscodeModal()" style="top:1rem; right:1.25rem;">&times;</button>
+      <div class="access-modal-icon">LOCK</div>
+      <h3 class="access-modal-title">Video Lecture Passcode Required</h3>
+      <p class="access-modal-desc">Enter the course Video Access Passcode once to unlock all video lectures across every module, or reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.</p>
       <div class="access-input-group">
-        <input type="text" id="access-code-input" class="access-input" placeholder="ENTER VIP ACCESS CODE" autocomplete="off">
+        <input type="text" id="access-code-input" class="access-input" placeholder="Enter Video Passcode" autocomplete="off">
         <button id="btn-unlock-access" class="access-btn-unlock">Unlock</button>
       </div>
       <div id="access-modal-error" class="access-modal-error"></div>

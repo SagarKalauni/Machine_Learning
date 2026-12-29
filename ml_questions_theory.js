@@ -1,5 +1,5 @@
-// Theory Practice Questions — 100% Strictly Aligned to Course Lectures, Videos & Project Notes
-// Covers ONLY concepts taught in Modules I–IV, Lectures 01–24, Titanic & Travel Insurance Project
+// Theory Practice Questions — 100% Strictly Aligned to Course Lectures, Videos & Course Exams
+// Covers ONLY concepts taught in Modules I–IV, Lectures 01–24, Titanic & Titanic Project
 // Guarantees 1,000+ unique, verified questions per chapter (17 chapters)
 
 (function (global) {
@@ -188,7 +188,7 @@
     {
       chapter: "Feature Engineering",
       difficulty: "Hard",
-      text: "Why does the Travel Insurance project combine numeric preprocessing and categorical encoding inside a ColumnTransformer + Pipeline?",
+      text: "Why does the Titanic project combine numeric preprocessing and categorical encoding inside a ColumnTransformer + Pipeline?",
       options: [
         "To apply StandardScaler strictly to numeric columns and OneHotEncoder strictly to categorical columns cleanly inside training/CV without data leakage.",
         "Because scikit-learn forbids having both numeric and categorical features in the same dataset.",
@@ -216,7 +216,7 @@
     {
       chapter: "Encoding Categorical Variables",
       difficulty: "Medium",
-      text: "Why do we set drop_first=True in pd.get_dummies() or drop='first' in OneHotEncoder for linear models (Lecture 05 & Project)?",
+      text: "Why do we set drop_first=True in pd.get_dummies() or drop='first' in OneHotEncoder for linear models (Lecture 05)?",
       options: [
         "To avoid the Dummy Variable Trap (perfect multicollinearity), because the Kth binary column is completely predictable from the other K - 1 columns.",
         "Because the first category always contains missing values.",
@@ -252,7 +252,7 @@
         "Random Forests."
       ],
       correctIndex: 2,
-      explanation: "KNN (along with SVM and K-Means) relies on distance calculations. Large-scale features like AnnualIncome dominate small-scale features like Age unless scaled."
+      explanation: "KNN (along with SVM and K-Means) relies on distance calculations. Large-scale features like Fare dominate small-scale features like Age unless scaled."
     },
     {
       chapter: "Feature Scaling",
@@ -272,7 +272,7 @@
       difficulty: "Medium",
       text: "Why are Decision Trees and Random Forests not sensitive to feature scaling?",
       options: [
-        "Because tree splits only compare feature threshold orderings (e.g., Income <= 900,000), not Euclidean distances between rows.",
+        "Because tree splits only compare feature threshold orderings (e.g., Fare <= 50), not Euclidean distances between rows.",
         "Because Decision Trees automatically run StandardScaler internally.",
         "Because Decision Trees only accept binary 0/1 features.",
         "Because Gini Impurity divides every feature by its standard deviation."
@@ -401,7 +401,7 @@
         "Generating bootstrap samples."
       ],
       correctIndex: 0,
-      explanation: "Logistic Regression models class probabilities via the sigmoid function to solve classification tasks (such as Titanic survival or Travel Insurance purchase)."
+      explanation: "Logistic Regression models class probabilities via the sigmoid function to solve classification tasks (such as Titanic survival or Titanic survival)."
     },
     {
       chapter: "Logistic Regression",
@@ -667,7 +667,7 @@
     {
       chapter: "Cross Validation",
       difficulty: "Easy",
-      text: "What is the purpose of GridSearchCV covered in Lecture 22 and the Travel Insurance Project?",
+      text: "What is the purpose of GridSearchCV covered in Lecture 22 and the Titanic Project?",
       options: [
         "To exhaustively evaluate every hyperparameter combination in param_grid using K-fold cross-validation and identify the best-performing configuration.",
         "To plot scatter plots of features using Matplotlib.",
@@ -798,7 +798,7 @@
         exp = `Both training (${trAcc}%) and test (${teAcc}%) accuracy are high with a tiny gap, indicating good generalization.`;
       }
       const models = ["KNN", "Decision Tree", "Polynomial Regression", "SVM", "Random Forest", "Logistic Regression"];
-      const datasets = ["Titanic survival", "Travel Insurance purchase", "house price", "spam detection", "customer churn"];
+      const datasets = ["Titanic survival", "Titanic survival", "house price", "spam detection", "customer churn"];
       return buildMcq(rng, {
         chapter,
         difficulty: 'Medium',
@@ -856,7 +856,7 @@
       const items = [
         { desc: "predicting house selling prices in dollars from labeled sales data", ans: "Supervised Learning (Regression)" },
         { desc: "predicting monthly store sales amount from historical ad spend", ans: "Supervised Learning (Regression)" },
-        { desc: "predicting Travel Insurance purchase (Yes/No) from labeled customer history", ans: "Supervised Learning (Classification)" },
+        { desc: "predicting Titanic survival (Yes/No) from labeled customer history", ans: "Supervised Learning (Classification)" },
         { desc: "predicting Titanic passenger survival (0/1) from labeled passenger features", ans: "Supervised Learning (Classification)" },
         { desc: "detecting whether an email is Spam or Not Spam using labeled emails", ans: "Supervised Learning (Classification)" },
         { desc: "grouping unlabeled customers into behavioral segments", ans: "Unsupervised Learning (Clustering)" },
@@ -1129,7 +1129,7 @@
       return buildMcq(rng, {
         chapter,
         difficulty: 'Medium',
-        text: `Like the Travel Insurance project, a DataFrame has ${m} numeric column(s) and 3 nominal categorical columns with ${k1}, ${k2}, and ${k3} unique categories. After OneHotEncoder(drop='first'), how many columns are in X?`,
+        text: `Like the Titanic project, a DataFrame has ${m} numeric column(s) and 3 nominal categorical columns with ${k1}, ${k2}, and ${k3} unique categories. After OneHotEncoder(drop='first'), how many columns are in X?`,
         correct: `${ans} columns`,
         distractors: dist,
         explanation: `${m} + (${k1}-1) + (${k2}-1) + (${k3}-1) = ${ans} columns.`
@@ -1164,7 +1164,7 @@
         { feat: "Education Level (High School < Bachelor < Master < PhD)", ans: "Label / Ordinal Encoding", why: "Education levels have an explicit ranked order." },
         { feat: "Customer Rating (Low < Medium < High)", ans: "Label / Ordinal Encoding", why: "Ratings have a clear ordinal sequence." },
         { feat: "T-Shirt Size (Small < Medium < Large < XL)", ans: "Label / Ordinal Encoding", why: "Sizes follow an intrinsic rank order." },
-        { feat: "EmploymentType (Government vs Private)", ans: "One-Hot / Dummy Encoding", why: "EmploymentType is a nominal feature with no numeric order." },
+        { feat: "Passenger Sex (Male vs Female)", ans: "One-Hot / Dummy Encoding", why: "Sex is a nominal feature with no numeric order." },
         { feat: "Embarkation Port on Titanic (C, Q, S)", ans: "One-Hot / Dummy Encoding", why: "Port names are nominal categories without order." },
         { feat: "Color (Red, Green, Blue)", ans: "One-Hot / Dummy Encoding", why: "Colors are unordered nominal categories." },
         { feat: "City (St. Louis, Chicago, Dallas, Boston)", ans: "One-Hot / Dummy Encoding", why: "Cities have no intrinsic numerical ranking." }
@@ -1248,7 +1248,7 @@
         return buildMcq(rng, {
           chapter,
           difficulty: 'Medium',
-          text: `Which algorithm below REQUIRES feature scaling (StandardScaler or MinMaxScaler) so large-magnitude features like AnnualIncome do not dominate?`,
+          text: `Which algorithm below REQUIRES feature scaling (StandardScaler or MinMaxScaler) so large-magnitude features like Fare do not dominate?`,
           correct: right,
           distractors: wrong,
           explanation: `${right} relies on distances or weight magnitude penalties and degrades without scaling, unlike tree-based models.`
@@ -1905,15 +1905,15 @@
       const votes1 = randInt(rng, 10, nTrees - 10);
       if (votes1 === nTrees / 2) return null;
       const votes0 = nTrees - votes1;
-      const win = votes1 > votes0 ? 'Will Purchase (1)' : 'Will Not Purchase (0)';
+      const win = votes1 > votes0 ? 'Survived (1)' : 'Not Survived (0)';
       const prob1 = votes1 / nTrees;
       return buildMcq(rng, {
         chapter,
         difficulty: 'Medium',
-        text: `A Random Forest of ${nTrees} trees evaluates a Travel Insurance customer: ${votes1} trees vote "Will Purchase (1)" and ${votes0} vote "Will Not Purchase (0)". What are the predicted class and estimated purchase probability?`,
+        text: `A Random Forest of ${nTrees} trees evaluates a Titanic customer: ${votes1} trees vote "Survived (1)" and ${votes0} vote "Not Survived (0)". What are the predicted class and estimated survival probability?`,
         correct: `${win} (P = ${fmt(prob1 * 100, 1)}%)`,
         distractors: [
-          `${votes1 > votes0 ? 'Will Not Purchase (0)' : 'Will Purchase (1)'} (P = ${fmt((1 - prob1) * 100, 1)}%)`,
+          `${votes1 > votes0 ? 'Not Survived (0)' : 'Survived (1)'} (P = ${fmt((1 - prob1) * 100, 1)}%)`,
           `${win} (P = 50.0%)`,
           `${win} (P = 100.0%)`
         ],
@@ -2047,7 +2047,7 @@
         explanation: `Each fold holds ${n.toLocaleString()}/${k} = ${foldSize.toLocaleString()} validation samples and ${trainSize.toLocaleString()} training samples.`
       });
     },
-    // Family 2: GridSearchCV Total Model Fits (Medium/Hard — directly from Lec-22 & Project!)
+    // Family 2: GridSearchCV Total Model Fits (Medium/Hard — directly from Lec-22 !)
     (rng, chapter) => {
       const g1 = randInt(rng, 2, 6);
       const g2 = randInt(rng, 2, 5);
@@ -2150,7 +2150,7 @@
         { desc: "grouping unlabeled shoppers into customer segments by purchase history", ans: "Unsupervised — Clustering" },
         { desc: "compressing 40 unlabeled sensor features into 3 principal components", ans: "Unsupervised — Dimensionality Reduction (PCA)" },
         { desc: "finding frequently co-purchased products in unlabeled store receipts", ans: "Unsupervised — Association Patterns" },
-        { desc: "predicting Travel Insurance purchase from labeled Yes/No records", ans: "Supervised — Classification (NOT Unsupervised)" },
+        { desc: "predicting Titanic survival from labeled Yes/No records", ans: "Supervised — Classification (NOT Unsupervised)" },
         { desc: "predicting continuous house prices from labeled sales data", ans: "Supervised — Regression (NOT Unsupervised)" }
       ];
       const item = pick(rng, tasks);

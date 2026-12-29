@@ -3,11 +3,12 @@ class MLQuizEngine {
     this.quizType = quizType; // 'theory' or 'code'
     this.user = null;
     this.questions = [];
-    this.allQuestions = [];
-    this.selectedChapter = "All";
+    this.selectedChapter = "Machine Learning Basic";
     this.selectedDifficulty = "All";
-    this.quizMode = "practice"; // 'practice' or 'exam'
-    this.batchSize = 20;
+    this.quizMode = "practice"; // 'practice' (100 Q, 10/page) or 'exam' (25 High-Yield Q)
+
+    this.pageSize = 10;
+    this.currentPage = 1;
 
     this.sessionData = {
       answers: {},
@@ -21,11 +22,18 @@ class MLQuizEngine {
     this.showAllTests = false;
     this.audioCtx = null;
 
+    this.QUESTION_UNLOCK_KEY = 'ml_unlocked_questions';
+    this.QUESTION_PASSCODE = 'ML26';
+
     this.checkExistingUser();
     this.init();
   }
 
-  // Safely escape HTML and render inline `code` & fenced ```code``` blocks
+  isQuestionsUnlocked() {
+    return localStorage.getItem(this.QUESTION_UNLOCK_KEY) === 'true';
+  }
+
+  // Safely escape HTML and format inline `code` & fenced ```code``` blocks
   formatContent(text) {
     if (text === undefined || text === null) return '';
     let s = String(text)
@@ -33,20 +41,16 @@ class MLQuizEngine {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-    // Fenced code blocks ```python ... ```
     s = s.replace(/```(?:\w+)?\n([\s\S]*?)```/g, (_, code) => {
       return `<pre class="code-block"><code>${code.trim()}</code></pre>`;
     });
 
-    // Inline code `...`
     s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-
-    // Preserve explicit line breaks outside <pre>
     s = s.replace(/\n/g, '<br>');
     return s;
   }
 
-  // Audio Feedback using Web Audio API (no external files needed!)
+  // Web Audio feedback
   playTone(freq, type, duration) {
     try {
       if (!this.audioCtx) {
@@ -57,21 +61,15 @@ class MLQuizEngine {
       }
       const osc = this.audioCtx.createOscillator();
       const gain = this.audioCtx.createGain();
-
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
-
       gain.gain.setValueAtTime(0.04, this.audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.00001, this.audioCtx.currentTime + duration);
-
       osc.connect(gain);
       gain.connect(this.audioCtx.destination);
-
       osc.start();
       osc.stop(this.audioCtx.currentTime + duration);
-    } catch (e) {
-      console.warn("Audio Context error:", e);
-    }
+    } catch (e) {}
   }
 
   playClick() { this.playTone(600, 'sine', 0.08); }
@@ -80,37 +78,76 @@ class MLQuizEngine {
 
   checkExistingUser() {
     const lastUser = localStorage.getItem('ml_current_user');
+    const unlocked = this.isQuestionsUnlocked();
+
     if (lastUser) {
       this.user = JSON.parse(lastUser);
       setTimeout(() => {
-        document.getElementById('header-user').textContent = this.user.name;
-        document.getElementById('header-id').textContent = `Phone: ${this.user.phone}`;
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('main-interface').style.display = 'block';
-        this.updateAttemptCounter();
-        this.loadQuestions();
-      }, 100);
+        const nameInput = document.getElementById('user-name');
+        const phoneInput = document.getElementById('user-phone');
+        if (nameInput && !nameInput.value) nameInput.value = this.user.name || '';
+        if (phoneInput && !phoneInput.value) phoneInput.value = this.user.phone || '';
+
+        if (unlocked) {
+          this.enterMainInterface();
+        }
+      }, 60);
+    } else if (unlocked) {
+      // Hide passcode field if already unlocked on another quiz page
+      setTimeout(() => {
+        const passGroup = document.getElementById('passcode-group');
+        if (passGroup) {
+          const hint = document.getElementById('passcode-unlocked-note');
+          if (hint) hint.style.display = 'block';
+        }
+      }, 60);
     }
   }
 
+  enterMainInterface() {
+    document.getElementById('header-user').textContent = this.user.name;
+    document.getElementById('header-id').textContent = `Student ID: ${this.user.phone}`;
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('main-interface').style.display = 'block';
+
+    const lockPill = document.getElementById('nav-question-status');
+    if (lockPill) {
+      lockPill.textContent = 'Questions Unlocked ✓';
+      lockPill.classList.add('unlocked-pill');
+    }
+
+    // Sync initial chapter dropdown selection
+    const chSel = document.getElementById('chapter-selector');
+    if (chSel) this.selectedChapter = chSel.value;
+
+    this.updateAttemptCounter();
+    this.startSession();
+  }
+
   init() {
-    document.getElementById('btn-init').onclick = () => this.initializeUser();
+    const btnInit = document.getElementById('btn-init');
+    if (btnInit) btnInit.onclick = () => this.initializeUser();
+
+    const passInput = document.getElementById('question-passcode');
+    if (passInput) {
+      passInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') this.initializeUser();
+      });
+    }
+
     document.getElementById('submit-all-btn').onclick = () => this.confirmSubmission();
     document.getElementById('analysis-trigger').onclick = () => this.toggleModal(true);
     document.getElementById('toggle-all-tests').onclick = () => {
       this.showAllTests = !this.showAllTests;
       document.getElementById('toggle-all-tests').textContent = this.showAllTests ? "Show Last 12" : "Show All";
-      const history = this.getHistory();
-      this.renderArchive(history);
+      this.renderArchive(this.getHistory());
     };
     document.querySelector('.modal-close-btn').onclick = () => this.toggleModal(false);
 
-    // Tab toggles inside modal
     document.querySelectorAll('.tab-trigger').forEach(btn => {
       btn.onclick = (e) => this.switchTab(e.target.dataset.tab);
     });
 
-    // Chapter filter
     const chapterSelector = document.getElementById('chapter-selector');
     if (chapterSelector) {
       chapterSelector.onchange = (e) => {
@@ -120,17 +157,13 @@ class MLQuizEngine {
       };
     }
 
-    // Mode switch
     const modeSelector = document.getElementById('mode-selector');
     if (modeSelector) {
       modeSelector.onchange = (e) => {
-        this.quizMode = e.target.value;
-        this.playClick();
-        this.startSession();
+        this.setMode(e.target.value);
       };
     }
 
-    // Difficulty filter
     const diffSelector = document.getElementById('difficulty-selector');
     if (diffSelector) {
       diffSelector.onchange = (e) => {
@@ -140,28 +173,55 @@ class MLQuizEngine {
       };
     }
 
-    // Batch size selector
-    const batchSelector = document.getElementById('batch-selector');
-    if (batchSelector) {
-      batchSelector.onchange = (e) => {
-        this.batchSize = parseInt(e.target.value, 10) || 20;
-        this.playClick();
-        this.startSession();
-      };
-    }
+    // Mode pill buttons (Practice 100 Q vs Mock Exam 25 Q)
+    const btnPractice = document.getElementById('mode-btn-practice');
+    const btnExam = document.getElementById('mode-btn-exam');
+    if (btnPractice) btnPractice.onclick = () => this.setMode('practice');
+    if (btnExam) btnExam.onclick = () => this.setMode('exam');
+  }
 
-    // Fresh set button in telemetry sidebar
-    const freshBtn = document.getElementById('btn-fresh-set');
-    if (freshBtn) {
-      freshBtn.onclick = () => this.generateFreshSet();
-    }
+  setMode(mode) {
+    this.quizMode = mode;
+    const modeSel = document.getElementById('mode-selector');
+    if (modeSel) modeSel.value = mode;
+
+    const btnPractice = document.getElementById('mode-btn-practice');
+    const btnExam = document.getElementById('mode-btn-exam');
+    if (btnPractice) btnPractice.classList.toggle('active', mode === 'practice');
+    if (btnExam) btnExam.classList.toggle('active', mode === 'exam');
+
+    const diffWrap = document.getElementById('difficulty-filter-wrap');
+    if (diffWrap) diffWrap.style.opacity = mode === 'exam' ? '0.5' : '1';
+    const diffSel = document.getElementById('difficulty-selector');
+    if (diffSel) diffSel.disabled = mode === 'exam';
+
+    this.playClick();
+    this.startSession();
   }
 
   initializeUser() {
     const name = document.getElementById('user-name').value.trim();
     const phone = document.getElementById('user-phone').value.trim();
+    const passEl = document.getElementById('question-passcode');
+    const errEl = document.getElementById('auth-error');
 
-    if (!name || !phone) return alert("User details are required to initialize the cognitive platform.");
+    if (errEl) errEl.textContent = '';
+
+    if (!name || !phone) {
+      if (errEl) errEl.textContent = "Please enter your full name and Student ID / Phone.";
+      this.playError();
+      return;
+    }
+
+    if (!this.isQuestionsUnlocked()) {
+      const code = passEl ? passEl.value.trim().toUpperCase() : '';
+      if (code !== this.QUESTION_PASSCODE) {
+        if (errEl) errEl.textContent = "Invalid Question Access Passcode. Please contact your instructor for the course passcode.";
+        this.playError();
+        return;
+      }
+      localStorage.setItem(this.QUESTION_UNLOCK_KEY, 'true');
+    }
 
     this.user = {
       name,
@@ -170,16 +230,8 @@ class MLQuizEngine {
     };
 
     localStorage.setItem('ml_current_user', JSON.stringify(this.user));
-
-    document.getElementById('header-user').textContent = this.user.name;
-    document.getElementById('header-id').textContent = `Phone: ${this.user.phone}`;
-
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('main-interface').style.display = 'block';
-
     this.playSuccess();
-    this.updateAttemptCounter();
-    this.loadQuestions();
+    this.enterMainInterface();
   }
 
   getHistoryKey() {
@@ -195,31 +247,20 @@ class MLQuizEngine {
     document.getElementById('exam-counter').textContent = ` Attempt No: ${history.length + 1}`;
   }
 
-  loadQuestions() {
-    this.allQuestions = this.quizType === 'theory' ? window.mlTheoryQuestions : window.mlCodeQuestions;
-    this.startSession();
-  }
+  startSession() {
+    if (!this.isQuestionsUnlocked()) return;
 
-  fetchBatch(count) {
-    if (window.MLQuestionBank && typeof window.MLQuestionBank.generate === 'function') {
-      return window.MLQuestionBank.generate(this.quizType, this.selectedChapter, count, {
+    if (this.quizMode === 'exam') {
+      // Exact 25 High-Yield Mock Exam Questions for this section
+      this.questions = window.MLQuestionBank.generateMockExam(this.quizType, this.selectedChapter);
+    } else {
+      // Exact 100 Practice Questions for this section (10 per page across 10 pages)
+      this.questions = window.MLQuestionBank.generatePracticeSet(this.quizType, this.selectedChapter, {
         difficulty: this.selectedDifficulty
       });
     }
-    // Fallback if MLQuestionBank is absent
-    let pool = this.selectedChapter === "All"
-      ? [...this.allQuestions]
-      : this.allQuestions.filter(q => q.chapter === this.selectedChapter);
-    if (this.selectedDifficulty !== "All") {
-      pool = pool.filter(q => q.difficulty === this.selectedDifficulty);
-    }
-    return pool.sort(() => 0.5 - Math.random()).slice(0, count);
-  }
 
-  startSession() {
-    const targetCount = this.batchSize || 20;
-    this.questions = this.fetchBatch(targetCount);
-
+    this.currentPage = 1;
     this.sessionData = {
       answers: {},
       timer: 0,
@@ -228,9 +269,16 @@ class MLQuizEngine {
     this.isSubmitted = false;
 
     const submitBtn = document.getElementById('submit-all-btn');
-    submitBtn.textContent = "Submit Mapping";
+    submitBtn.textContent = this.quizMode === 'exam' ? "Submit Mock Exam (25 Q)" : "Finish & View Analytics";
     submitBtn.disabled = false;
     submitBtn.onclick = () => this.confirmSubmission();
+
+    const modeBadge = document.getElementById('session-mode-label');
+    if (modeBadge) {
+      modeBadge.textContent = this.quizMode === 'exam'
+        ? `HIGH-YIELD MOCK EXAM (25 Q)`
+        : `PRACTICE SESSION (100 Q · 10/PAGE)`;
+    }
 
     this.renderQuiz();
     this.updateTelemetry();
@@ -244,49 +292,36 @@ class MLQuizEngine {
     }
   }
 
-  generateFreshSet() {
-    const attempted = Object.keys(this.sessionData.answers).length;
-    if (attempted > 0 && !this.isSubmitted) {
-      if (!confirm(`Generate a brand-new set of ${this.batchSize} fresh questions? Current unanswered progress will be replaced.`)) {
-        return;
-      }
-    }
-    this.playClick();
-    this.startSession();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  getTotalPages() {
+    return Math.max(1, Math.ceil(this.questions.length / this.pageSize));
   }
 
-  loadMoreQuestions(extraCount = 10) {
-    if (this.isSubmitted) return;
-    const more = this.fetchBatch(extraCount);
-    if (!more || more.length === 0) return;
-
-    const startIdx = this.questions.length;
-    this.questions.push(...more);
-    this.playSuccess();
-
-    const listEl = document.getElementById('quiz-questions-list');
-    if (listEl) {
-      const frag = document.createElement('div');
-      frag.innerHTML = more.map((q, offset) => this.buildQuestionCardHtml(q, startIdx + offset)).join('');
-      while (frag.firstChild) {
-        listEl.appendChild(frag.firstChild);
-      }
-      this.updateUnlimitedBar();
-    } else {
-      this.renderQuiz();
-    }
-
+  goToPage(pageNum) {
+    const totalPages = this.getTotalPages();
+    const clamped = Math.max(1, Math.min(totalPages, pageNum));
+    if (clamped === this.currentPage) return;
+    this.currentPage = clamped;
+    this.playClick();
+    this.renderQuiz();
     this.updateTelemetry();
-    const firstNew = document.getElementById(`qbox_${startIdx}`);
-    if (firstNew) {
-      firstNew.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const topEl = document.getElementById('quiz-container');
+    if (topEl) topEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  nextPage() {
+    this.goToPage(this.currentPage + 1);
+  }
+
+  prevPage() {
+    this.goToPage(this.currentPage - 1);
   }
 
   startTimer() {
     if (this.timerInterval) clearInterval(this.timerInterval);
-    const limit = 50 * 60; // 50 minutes in seconds
+    const limit = 35 * 60; // 35 minutes for 25-question Mock Exam
+
+    const timerEl = document.getElementById('timer-display');
+    if (timerEl) timerEl.textContent = '35:00';
 
     this.timerInterval = setInterval(() => {
       this.sessionData.timer++;
@@ -294,7 +329,7 @@ class MLQuizEngine {
 
       if (remaining <= 0) {
         this.sessionData.timer = limit;
-        document.getElementById('timer-display').textContent = "Time: 50:00 - AUTO SUBMITTING...";
+        document.getElementById('timer-display').textContent = "00:00 - SUBMITTING...";
         this.playError();
         this.finishSession();
         return;
@@ -303,26 +338,25 @@ class MLQuizEngine {
       const m = Math.floor(remaining / 60).toString().padStart(2, '0');
       const s = (remaining % 60).toString().padStart(2, '0');
       document.getElementById('timer-display').textContent = `${m}:${s}`;
-
-      if (remaining < 120) {
-        document.getElementById('timer-display').style.color = 'var(--accent-pink)';
-      } else {
-        document.getElementById('timer-display').style.color = 'var(--accent-teal)';
-      }
+      document.getElementById('timer-display').style.color =
+        remaining < 180 ? 'var(--accent-pink)' : 'var(--accent-teal)';
     }, 1000);
   }
 
-  buildQuestionCardHtml(q, i) {
-    const isSelected = (optIdx) => this.sessionData.answers[i] === optIdx;
+  buildQuestionCardHtml(q, globalIdx) {
+    const isSelected = (optIdx) => this.sessionData.answers[globalIdx] === optIdx;
     const isCorrect = (optIdx) => q.correctIndex === optIdx;
 
     let questionHtml = `
-      <div class="question-box" id="qbox_${i}">
+      <div class="question-box" id="qbox_${globalIdx}">
         <div style="display:flex; justify-content:space-between; margin-bottom:1rem; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span class="badge badge-purple">${this.formatContent(q.chapter)}</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-purple">${this.formatContent(q.chapter)}</span>
+            ${this.quizMode === 'exam' ? '<span class="badge badge-gold">HIGH-YIELD EXAM</span>' : ''}
+          </div>
           <span class="badge ${q.difficulty === 'Easy' ? 'badge-success' : q.difficulty === 'Medium' ? 'badge-teal' : 'badge-danger'}">${q.difficulty}</span>
         </div>
-        <div class="question-text"><strong>Q${i + 1}.</strong> ${this.formatContent(q.text)}</div>
+        <div class="question-text"><strong>Q${globalIdx + 1}.</strong> ${this.formatContent(q.text)}</div>
         <div class="options-group">
     `;
 
@@ -333,7 +367,7 @@ class MLQuizEngine {
 
       if (isSelected(optIdx)) labelClass += ' selected';
 
-      if (this.isSubmitted || (this.quizMode === 'practice' && this.sessionData.answers[i] !== undefined)) {
+      if (this.isSubmitted || (this.quizMode === 'practice' && this.sessionData.answers[globalIdx] !== undefined)) {
         if (isCorrect(optIdx)) {
           labelClass += ' correct';
         } else if (isSelected(optIdx)) {
@@ -342,9 +376,9 @@ class MLQuizEngine {
       }
 
       questionHtml += `
-        <label class="${labelClass}" id="label_${i}_${optIdx}">
-          <input type="radio" name="q${i}" value="${optIdx}" ${checkedAttr} ${disabledAttr}
-            onclick="window.quiz.selectOption(${i}, ${optIdx})">
+        <label class="${labelClass}" id="label_${globalIdx}_${optIdx}">
+          <input type="radio" name="q${globalIdx}" value="${optIdx}" ${checkedAttr} ${disabledAttr}
+            onclick="window.quiz.selectOption(${globalIdx}, ${optIdx})">
           <span><strong>${String.fromCharCode(65 + optIdx)} )</strong> ${this.formatContent(opt)}</span>
         </label>
       `;
@@ -352,11 +386,11 @@ class MLQuizEngine {
 
     questionHtml += `</div>`;
 
-    const hasAnsweredPractice = (this.quizMode === 'practice' && this.sessionData.answers[i] !== undefined);
+    const hasAnsweredPractice = (this.quizMode === 'practice' && this.sessionData.answers[globalIdx] !== undefined);
     if (this.isSubmitted || hasAnsweredPractice) {
       questionHtml += `
-        <div class="explanation-box" id="exp_${i}">
-          <h4 style="color:var(--accent-teal); margin-bottom:0.5rem; font-size:0.85rem; font-family:var(--font-display);">Verification Explanation</h4>
+        <div class="explanation-box" id="exp_${globalIdx}">
+          <h4 style="color:var(--accent-teal); margin-bottom:0.5rem; font-size:0.85rem; font-family:var(--font-display);">Lecture Verification Explanation</h4>
           <div style="font-size:0.9rem; color:var(--text-main);">${this.formatContent(q.explanation)}</div>
         </div>
       `;
@@ -366,79 +400,112 @@ class MLQuizEngine {
     return questionHtml;
   }
 
-  renderSingleQuestion(qIdx) {
-    const existing = document.getElementById(`qbox_${qIdx}`);
-    const q = this.questions[qIdx];
-    if (!existing || !q) return;
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = this.buildQuestionCardHtml(q, qIdx);
-    existing.replaceWith(wrapper.firstElementChild);
+  buildPaginationBarHtml(position) {
+    const total = this.questions.length;
+    const totalPages = this.getTotalPages();
+    const startIdx = (this.currentPage - 1) * this.pageSize;
+    const endIdx = Math.min(total, startIdx + this.pageSize);
+
+    let pillsHtml = '';
+    for (let p = 1; p <= totalPages; p++) {
+      const pStart = (p - 1) * this.pageSize;
+      const pEnd = Math.min(total, pStart + this.pageSize);
+      let answeredOnPage = 0;
+      for (let k = pStart; k < pEnd; k++) {
+        if (this.sessionData.answers[k] !== undefined) answeredOnPage++;
+      }
+      const isComplete = answeredOnPage === (pEnd - pStart);
+      const isActive = p === this.currentPage;
+      pillsHtml += `
+        <button type="button"
+          class="page-pill ${isActive ? 'active' : ''} ${isComplete ? 'completed' : ''}"
+          onclick="window.quiz.goToPage(${p})"
+          title="Page ${p}: Q${pStart + 1}–Q${pEnd} (${answeredOnPage}/${pEnd - pStart} answered)">
+          ${p}
+        </button>
+      `;
+    }
+
+    return `
+      <div class="pagination-bar glass-panel" data-pos="${position}">
+        <div class="pagination-meta">
+          <span class="badge ${this.quizMode === 'exam' ? 'badge-gold' : 'badge-teal'}">
+            PAGE ${this.currentPage} OF ${totalPages}
+          </span>
+          <span style="font-size:0.88rem; color:var(--text-muted);">
+            Showing <strong style="color:#fff;">Q${startIdx + 1}–Q${endIdx}</strong> of <strong style="color:#fff;">${total}</strong>
+          </span>
+        </div>
+        <div class="pagination-controls">
+          <button type="button" class="btn-cyber-outline page-nav-btn"
+            onclick="window.quiz.prevPage()" ${this.currentPage <= 1 ? 'disabled' : ''}>
+            ← Previous
+          </button>
+          <div class="page-pills-row">${pillsHtml}</div>
+          <button type="button" class="btn-cyber page-nav-btn"
+            onclick="window.quiz.nextPage()" ${this.currentPage >= totalPages ? 'disabled' : ''}>
+            Next Page →
+          </button>
+        </div>
+      </div>
+    `;
   }
 
-  updateUnlimitedBar() {
-    const countEl = document.getElementById('unlimited-loaded-count');
-    if (countEl) {
-      countEl.textContent = `Loaded ${this.questions.length} unique questions · Unlimited Generator Active (1,000+ per chapter)`;
-    }
+  renderSingleQuestion(globalIdx) {
+    const existing = document.getElementById(`qbox_${globalIdx}`);
+    const q = this.questions[globalIdx];
+    if (!existing || !q) return;
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = this.buildQuestionCardHtml(q, globalIdx);
+    existing.replaceWith(wrapper.firstElementChild);
+
+    // Update page completion badges without resetting scroll
+    document.querySelectorAll('.pagination-bar').forEach(bar => {
+      const pos = bar.dataset.pos;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = this.buildPaginationBarHtml(pos);
+      bar.replaceWith(tmp.firstElementChild);
+    });
   }
 
   renderQuiz() {
     const container = document.getElementById('quiz-container');
     if (this.questions.length === 0) {
-      container.innerHTML = `<div style="padding:2rem; text-align:center; color:var(--text-muted);">No questions matched the selected filters. Try switching difficulty to "All Difficulties".</div>`;
+      container.innerHTML = `<div class="glass-panel" style="padding:2rem; text-align:center; color:var(--text-muted);">No questions matched this filter. Switch difficulty back to "All Difficulties".</div>`;
       return;
     }
 
-    const cardsHtml = this.questions.map((q, i) => this.buildQuestionCardHtml(q, i)).join('');
-    let footerHtml = '';
+    const startIdx = (this.currentPage - 1) * this.pageSize;
+    const endIdx = Math.min(this.questions.length, startIdx + this.pageSize);
+    const pageQuestions = this.questions.slice(startIdx, endIdx);
 
-    if (this.quizMode === 'practice' && !this.isSubmitted) {
-      footerHtml = `
-        <div class="unlimited-bar glass-panel">
-          <div style="margin-bottom:0.9rem;">
-            <span class="badge badge-teal" style="margin-bottom:0.4rem;">UNLIMITED QUESTION ENGINE</span>
-            <p id="unlimited-loaded-count" style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
-              Loaded ${this.questions.length} unique questions · Unlimited Generator Active (1,000+ per chapter)
-            </p>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center;">
-            <button class="btn-cyber" type="button" onclick="window.quiz.loadMoreQuestions(10)">+ Load 10 More</button>
-            <button class="btn-cyber-outline" type="button" onclick="window.quiz.loadMoreQuestions(25)">+ Load 25 More</button>
-            <button class="btn-cyber-outline" type="button" onclick="window.quiz.generateFreshSet()">↻ Fresh Set</button>
-          </div>
-        </div>
-      `;
-    }
+    const cardsHtml = pageQuestions.map((q, offset) => this.buildQuestionCardHtml(q, startIdx + offset)).join('');
+    const topBar = this.buildPaginationBarHtml('top');
+    const bottomBar = this.buildPaginationBarHtml('bottom');
 
-    container.innerHTML = `<div id="quiz-questions-list">${cardsHtml}</div>${footerHtml}`;
+    container.innerHTML = `${topBar}<div id="quiz-questions-list">${cardsHtml}</div>${bottomBar}`;
   }
 
-  selectOption(qIdx, optIdx) {
+  selectOption(globalIdx, optIdx) {
     if (this.isSubmitted) return;
 
-    this.sessionData.answers[qIdx] = optIdx;
+    this.sessionData.answers[globalIdx] = optIdx;
     this.updateTelemetry();
 
     if (this.quizMode === 'practice') {
-      // Update only this single question card — instant feedback with zero scroll jump!
-      this.renderSingleQuestion(qIdx);
-
-      const q = this.questions[qIdx];
-      if (optIdx === q.correctIndex) {
-        this.playSuccess();
-      } else {
-        this.playError();
-      }
+      this.renderSingleQuestion(globalIdx);
+      const q = this.questions[globalIdx];
+      if (optIdx === q.correctIndex) this.playSuccess();
+      else this.playError();
     } else {
-      // Update selected highlight on this card in exam mode
-      const qBox = document.getElementById(`qbox_${qIdx}`);
+      const qBox = document.getElementById(`qbox_${globalIdx}`);
       if (qBox) {
         qBox.querySelectorAll('.option-label').forEach((lbl, idx) => {
           lbl.classList.toggle('selected', idx === optIdx);
         });
       }
       this.playClick();
-      const nextCard = document.getElementById(`qbox_${qIdx + 1}`);
+      const nextCard = document.getElementById(`qbox_${globalIdx + 1}`);
       if (nextCard) {
         nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
@@ -450,13 +517,12 @@ class MLQuizEngine {
     const attempted = Object.keys(this.sessionData.answers).length;
     const remaining = total - attempted;
 
-    document.getElementById('tele-attempted').textContent = attempted;
+    document.getElementById('tele-attempted').textContent = `${attempted} / ${total}`;
     document.getElementById('tele-remaining').textContent = remaining;
 
-    const loadedStat = document.getElementById('tele-loaded');
-    if (loadedStat) loadedStat.textContent = total;
+    const pageStat = document.getElementById('tele-page');
+    if (pageStat) pageStat.textContent = `${this.currentPage} / ${this.getTotalPages()}`;
 
-    // Calculate dynamic Fisher Gain (with safe fallback weight)
     let gain = 0;
     Object.entries(this.sessionData.answers).forEach(([idx, ans]) => {
       const q = this.questions[idx];
@@ -482,11 +548,11 @@ class MLQuizEngine {
     const attempted = Object.keys(this.sessionData.answers).length;
 
     if (attempted < total) {
-      if (!confirm(`You have only mapped ${attempted} out of ${total} nodes. Proceed with partial neural analysis?`)) {
+      if (!confirm(`You have answered ${attempted} out of ${total} questions. Submit and view your analytics report?`)) {
         return;
       }
     } else {
-      if (!confirm("Commit your network configurations and calculate stability?")) {
+      if (!confirm("Submit your completed session and calculate performance analytics?")) {
         return;
       }
     }
@@ -501,11 +567,10 @@ class MLQuizEngine {
 
     const metrics = this.calculateMetrics();
     this.saveResults(metrics);
-
     this.renderQuiz();
 
     const submitBtn = document.getElementById('submit-all-btn');
-    submitBtn.textContent = "Initialize New Epoch";
+    submitBtn.textContent = "Start New Attempt";
     submitBtn.disabled = false;
     submitBtn.onclick = () => this.resetSession();
 
@@ -513,7 +578,7 @@ class MLQuizEngine {
   }
 
   resetSession() {
-    if (confirm("Reset current neural network and initialize a new training set?")) {
+    if (confirm("Start a fresh attempt for this section?")) {
       this.updateAttemptCounter();
       this.startSession();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -522,41 +587,28 @@ class MLQuizEngine {
 
   calculateMetrics() {
     const total = this.questions.length;
-    let correct = 0;
-    let wrong = 0;
-    let skipped = 0;
+    let correct = 0, wrong = 0, skipped = 0;
 
     const topicStats = {};
     const diffStats = { Easy: { t: 0, c: 0 }, Medium: { t: 0, c: 0 }, Hard: { t: 0, c: 0 } };
 
     this.questions.forEach((q, i) => {
       const ans = this.sessionData.answers[i];
-
-      if (!topicStats[q.chapter]) {
-        topicStats[q.chapter] = { t: 0, c: 0 };
-      }
+      if (!topicStats[q.chapter]) topicStats[q.chapter] = { t: 0, c: 0 };
       topicStats[q.chapter].t++;
+      if (diffStats[q.difficulty]) diffStats[q.difficulty].t++;
 
-      if (diffStats[q.difficulty]) {
-        diffStats[q.difficulty].t++;
-      }
-
-      if (ans === undefined) {
-        skipped++;
-      } else if (ans === q.correctIndex) {
+      if (ans === undefined) skipped++;
+      else if (ans === q.correctIndex) {
         correct++;
         topicStats[q.chapter].c++;
         if (diffStats[q.difficulty]) diffStats[q.difficulty].c++;
-      } else {
-        wrong++;
-      }
+      } else wrong++;
     });
 
     const negative = this.quizMode === 'exam' ? wrong * 0.25 : 0;
-    const rawScore = correct - negative;
-    const finalScore = Math.max(0, rawScore);
+    const finalScore = Math.max(0, correct - negative);
     const scorePct = total > 0 ? (finalScore / total) * 100 : 0;
-
     const p = total > 0 ? correct / total : 0;
     const entropy = (p > 0 && p < 1) ? -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p)) : 0;
     const stability = total > 0 ? (1 - entropy) * (correct / total) * 100 : 0;
@@ -610,7 +662,6 @@ class MLQuizEngine {
   renderDashboard() {
     const history = this.getHistory();
     if (history.length === 0) return;
-
     const lastAttempt = history[history.length - 1];
 
     document.getElementById('ana-correct').textContent = lastAttempt.correct;
@@ -657,9 +708,7 @@ class MLQuizEngine {
             ticks: { display: false, max: 100, min: 0 }
           }
         },
-        plugins: {
-          legend: { display: false }
-        }
+        plugins: { legend: { display: false } }
       }
     });
 
@@ -699,18 +748,10 @@ class MLQuizEngine {
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: {
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            ticks: { color: '#94a3b8' }
-          },
-          x: {
-            grid: { display: false },
-            ticks: { color: '#94a3b8' }
-          }
+          y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
         },
-        plugins: {
-          legend: { labels: { color: '#94a3b8' } }
-        }
+        plugins: { legend: { labels: { color: '#94a3b8' } } }
       }
     });
 
@@ -719,33 +760,25 @@ class MLQuizEngine {
 
     let slope = 0;
     let forecastVal = last.scorePct;
-
     if (history.length >= 2) {
       const x = history.map((_, i) => i);
       const y = history.map(h => h.scorePct);
       const n = x.length;
-
       const sumX = x.reduce((a, b) => a + b, 0);
       const sumY = y.reduce((a, b) => a + b, 0);
       const sumXY = x.reduce((a, b, idx) => a + (b * y[idx]), 0);
       const sumX2 = x.reduce((a, b) => a + (b * b), 0);
-
-      const denominator = (n * sumX2) - (sumX * sumX);
-      if (denominator !== 0) {
-        slope = ((n * sumXY) - (sumX * sumY)) / denominator;
-      }
+      const denom = (n * sumX2) - (sumX * sumX);
+      if (denom !== 0) slope = ((n * sumXY) - (sumX * sumY)) / denom;
     }
 
-    const nextAttempts = ['Forecast Epoch +1', 'Forecast Epoch +2', 'Forecast Epoch +3'];
+    const nextAttempts = ['Forecast +1', 'Forecast +2', 'Forecast +3'];
     const actualData = history.map(h => h.scorePct);
     const forecastData = [...actualData];
-
     for (let i = 1; i <= 3; i++) {
       forecastVal = Math.min(100, Math.max(0, last.scorePct + (slope * i)));
       forecastData.push(forecastVal);
     }
-
-    const forecastLabels = [...history.map((_, i) => `Epoch ${i + 1}`), ...nextAttempts];
 
     document.getElementById('forecast-velocity').textContent = (slope >= 0 ? '+' : '') + slope.toFixed(1) + '%';
     document.getElementById('forecast-velocity').style.color = slope >= 0 ? 'var(--success)' : 'var(--danger)';
@@ -757,24 +790,10 @@ class MLQuizEngine {
     this.charts.forecast = new Chart(ctxForecast, {
       type: 'line',
       data: {
-        labels: forecastLabels,
+        labels: [...history.map((_, i) => `Epoch ${i + 1}`), ...nextAttempts],
         datasets: [
-          {
-            label: 'Actual Trajectory',
-            data: actualData,
-            borderColor: '#00ffcc',
-            pointRadius: 4,
-            fill: false,
-            borderWidth: 2
-          },
-          {
-            label: 'Geodesic Forecast',
-            data: forecastData,
-            borderColor: 'rgba(139, 92, 246, 0.4)',
-            borderDash: [6, 6],
-            fill: false,
-            borderWidth: 2
-          }
+          { label: 'Actual Trajectory', data: actualData, borderColor: '#00ffcc', pointRadius: 4, fill: false, borderWidth: 2 },
+          { label: 'Geodesic Forecast', data: forecastData, borderColor: 'rgba(139, 92, 246, 0.4)', borderDash: [6, 6], fill: false, borderWidth: 2 }
         ]
       },
       options: {
@@ -791,7 +810,6 @@ class MLQuizEngine {
   renderRecommendations(last) {
     const list = document.getElementById('recommendation-list');
     list.innerHTML = '';
-
     let warningCount = 0;
 
     Object.entries(last.topicStats).forEach(([chapter, stat]) => {
@@ -805,14 +823,12 @@ class MLQuizEngine {
         item.style.borderRadius = '12px';
         item.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-            <strong style="color:var(--accent-pink); font-family:var(--font-display); font-size:0.8rem;">[ KNOWLEDGE VOID WARNING ]</strong>
+            <strong style="color:var(--accent-pink); font-family:var(--font-display); font-size:0.8rem;">[ REVIEW RECOMMENDED ]</strong>
             <span class="badge badge-danger">${accuracy.toFixed(0)}% Accuracy</span>
           </div>
-          <p style="font-size:0.9rem; color:var(--text-main);">
-            High cognitive decay found in <strong>${chapter}</strong>.
-          </p>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem; border-top:1px solid rgba(255, 255, 255, 0.05); padding-top:0.5rem;">
-            Recommendation: Review study lectures in the video library and re-run custom practice sets for this chapter.
+          <p style="font-size:0.9rem; color:var(--text-main);">Low mastery detected in <strong>${chapter}</strong>.</p>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem; border-top:1px solid rgba(255,255,255,0.05); padding-top:0.5rem;">
+            Recommendation: Re-watch the lecture video, review the attached lecture PDF &amp; Jupyter Notebook, and re-attempt this section's 100-question Practice set.
           </div>
         `;
         list.appendChild(item);
@@ -822,8 +838,8 @@ class MLQuizEngine {
     const completionPct = Math.max(0, 100 - (warningCount * 15));
     document.getElementById('goal-completion-progress').style.width = `${completionPct}%`;
     document.getElementById('goal-status-text').textContent = warningCount === 0
-      ? "All knowledge domains within normal limits. Network operational stability fully verified."
-      : `${warningCount} major knowledge voids detected in active schemas. Repair required.`;
+      ? "All evaluated course domains meet mastery threshold."
+      : `${warningCount} section(s) need targeted lecture review.`;
   }
 
   renderTopology(last) {
@@ -845,16 +861,15 @@ class MLQuizEngine {
       if (i < this.questions.length) {
         const ans = this.sessionData.answers[i];
         const q = this.questions[i];
-
         if (ans === undefined) {
           status = 'skipped';
-          infoText = `Q${i + 1} - Skipped Node: ${q.chapter}`;
+          infoText = `Q${i + 1} - Skipped: ${q.chapter}`;
         } else if (ans === q.correctIndex) {
           status = 'correct';
-          infoText = `Q${i + 1} - Integrity Verified (Correct): ${q.chapter}`;
+          infoText = `Q${i + 1} - Correct: ${q.chapter}`;
         } else {
           status = 'wrong';
-          infoText = `Q${i + 1} - Synapse Failure (Incorrect): ${q.chapter}`;
+          infoText = `Q${i + 1} - Incorrect: ${q.chapter}`;
         }
       } else {
         const chapters = Object.keys(last.topicStats);
@@ -862,33 +877,21 @@ class MLQuizEngine {
           const chap = chapters[i % chapters.length];
           const acc = last.topicStats[chap].c / last.topicStats[chap].t;
           status = acc > 0.7 ? 'correct' : acc >= 0.4 ? 'medium' : 'wrong';
-          infoText = `Synaptic Layer Node #${i + 1} - ${chap} Mastery: ${(acc * 100).toFixed(0)}%`;
+          infoText = `Mesh Node #${i + 1} - ${chap}: ${(acc * 100).toFixed(0)}%`;
         }
       }
 
-      if (status === 'correct') {
-        cell.style.background = 'rgba(0, 255, 204, 0.8)';
-        cell.style.boxShadow = '0 0 10px rgba(0, 255, 204, 0.3)';
-      } else if (status === 'medium') {
-        cell.style.background = 'rgba(139, 92, 246, 0.6)';
-        cell.style.boxShadow = '0 0 8px rgba(139, 92, 246, 0.2)';
-      } else if (status === 'wrong') {
-        cell.style.background = 'rgba(255, 0, 85, 0.7)';
-        cell.style.boxShadow = '0 0 8px rgba(255, 0, 85, 0.2)';
-      } else if (status === 'skipped') {
-        cell.style.background = 'rgba(245, 158, 11, 0.5)';
-        cell.style.boxShadow = '0 0 8px rgba(245, 158, 11, 0.2)';
-      } else {
-        cell.style.background = 'rgba(255, 255, 255, 0.05)';
-      }
+      if (status === 'correct') { cell.style.background = 'rgba(0, 255, 204, 0.8)'; }
+      else if (status === 'medium') { cell.style.background = 'rgba(139, 92, 246, 0.6)'; }
+      else if (status === 'wrong') { cell.style.background = 'rgba(255, 0, 85, 0.7)'; }
+      else if (status === 'skipped') { cell.style.background = 'rgba(245, 158, 11, 0.5)'; }
+      else { cell.style.background = 'rgba(255, 255, 255, 0.05)'; }
 
       cell.onmouseenter = () => {
         cell.style.transform = 'scale(1.15)';
         cell.style.zIndex = '5';
         document.getElementById('node-spec-text').textContent = infoText;
-        this.playClick();
       };
-
       cell.onmouseleave = () => {
         cell.style.transform = 'scale(1)';
         cell.style.zIndex = '1';
@@ -908,34 +911,19 @@ class MLQuizEngine {
     list.innerHTML = visibleAttempts.map((h, i) => `
       <div class="archive-item">
         <div>
-          <div class="label">Epoch #</div>
+          <div class="label">Attempt #</div>
           <div class="val" style="color:var(--accent-teal)">${history.length - i}</div>
           <div style="font-size:0.65rem; color:var(--text-muted);">${new Date(h.timestamp).toLocaleDateString()}</div>
         </div>
-        <div>
-          <div class="label">Correct</div>
-          <div class="val" style="color:var(--success)">${h.correct}</div>
-        </div>
-        <div>
-          <div class="label">Wrong</div>
-          <div class="val" style="color:var(--accent-pink)">${h.wrong}</div>
-        </div>
-        <div>
-          <div class="label">Deduction</div>
-          <div class="val" style="color:var(--accent-pink)">-${h.negative.toFixed(2)}</div>
-        </div>
-        <div>
-          <div class="label">Final Score</div>
-          <div class="val" style="color:#fff">${h.score}/${h.total}</div>
-        </div>
-        <div>
-          <div class="label">Stability</div>
-          <div class="val" style="color:var(--accent-purple)">${h.stability}%</div>
-        </div>
+        <div><div class="label">Correct</div><div class="val" style="color:var(--success)">${h.correct}</div></div>
+        <div><div class="label">Wrong</div><div class="val" style="color:var(--accent-pink)">${h.wrong}</div></div>
+        <div><div class="label">Deduction</div><div class="val" style="color:var(--accent-pink)">-${h.negative.toFixed(2)}</div></div>
+        <div><div class="label">Final Score</div><div class="val" style="color:#fff">${h.score}/${h.total}</div></div>
+        <div><div class="label">Stability</div><div class="val" style="color:var(--accent-purple)">${h.stability}%</div></div>
         <div>
           <div class="label">Mode</div>
           <div class="val badge ${h.mode === 'exam' ? 'badge-danger' : 'badge-teal'}" style="font-size:0.6rem; padding: 2px 6px;">
-            ${h.mode.toUpperCase()}
+            ${h.mode === 'exam' ? 'MOCK EXAM' : 'PRACTICE'}
           </div>
         </div>
       </div>

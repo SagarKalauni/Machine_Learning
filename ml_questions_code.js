@@ -1,5 +1,5 @@
-// Code Practice Questions — 100% Strictly Aligned to Course Lectures, Code Snippets & Project Pipeline
-// Covers ONLY Python, NumPy, Pandas, Matplotlib & Scikit-Learn APIs taught in Modules I–IV, Lec 01–24 & Project
+// Code Practice Questions — 100% Strictly Aligned to Course Lectures, Code Snippets  Pipeline
+// Covers ONLY Python, NumPy, Pandas, Matplotlib & Scikit-Learn APIs taught in Modules I–IV, Lec 01–24 
 // Guarantees 1,000+ unique, verified code questions per chapter (17 chapters)
 
 (function (global) {
@@ -120,7 +120,7 @@
         "Both A and C use `drop_first` / `drop='first'` to drop the reference category."
       ],
       correctIndex: 3,
-      explanation: "Both Pandas `pd.get_dummies(df, drop_first=True)` (Lecture 05) and scikit-learn `OneHotEncoder(drop='first')` (Travel Insurance Project) drop the first category to avoid the dummy variable trap."
+      explanation: "Both Pandas `pd.get_dummies(df, drop_first=True)` (Lecture 05) and scikit-learn `OneHotEncoder(drop='first')` (DSCI 35600 Lecture Notebook) drop the first category to avoid the dummy variable trap."
     },
     {
       chapter: "Encoding Categorical Variables",
@@ -196,7 +196,7 @@
     {
       chapter: "Evaluating Classification model",
       difficulty: "Easy",
-      text: "Which function outputs Precision, Recall, and F1-score for classification predictions (Lecture 08 Part 2 & Project)?",
+      text: "Which function outputs Precision, Recall, and F1-score for classification predictions (Lecture 08 Part 2 )?",
       options: [
         "`confusion_matrix(y_true, y_pred)`",
         "`classification_report(y_true, y_pred)`",
@@ -420,7 +420,7 @@
     {
       chapter: "Cross Validation",
       difficulty: "Medium",
-      text: "In the Travel Insurance Project (`project.html`), after running `grid_search.fit(X_train, y_train)`, how do you retrieve the best model and its winning hyperparameters?",
+      text: "In the DSCI 35600 Lecture Notebook (Lecture 22), after running `grid_search.fit(X_train, y_train)`, how do you retrieve the best model and its winning hyperparameters?",
       options: [
         "`grid_search.best_estimator_` and `grid_search.best_params_`",
         "`grid_search.top_model_` and `grid_search.top_grid_`",
@@ -428,7 +428,7 @@
         "`grid_search.fit_best()` and `grid_search.get_best()`"
       ],
       correctIndex: 0,
-      explanation: "`project.html` accesses `best_model = grid_search.best_estimator_` and `grid_search.best_params_`."
+      explanation: "Lecture 22 accesses `best_model = grid_search.best_estimator_` and `grid_search.best_params_`."
     },
 
     // 16. Unsupervised machine learning (Lec-23)
@@ -535,10 +535,10 @@
         explanation: `In scikit-learn, \`${item.cls}\` is imported from \`${item.mod}\`.`
       });
     },
-    // Family 3: Pandas X/y Separation & Filtering (Medium — Python Tutorial 06 & Project)
+    // Family 3: Pandas X/y Separation & Filtering (Medium — Python Tutorial 06 )
     (rng, chapter) => {
-      const target = pick(rng, ['TravelInsurance', 'Survived', 'Purchased', 'Price', 'Churn']);
-      const col = pick(rng, ['Age', 'AnnualIncome', 'Fare', 'FamilyMembers']);
+      const target = pick(rng, ['Survived', 'Purchased', 'Price', 'Churn']);
+      const col = pick(rng, ['Age', 'Fare', 'Fare', 'SibSp']);
       const nCols = randInt(rng, 5, 25);
       return buildMcq(rng, {
         chapter,
@@ -652,7 +652,7 @@
     },
     // Family 4: 1D vs 2D Input Shape Error Fix in LinearRegression (Hard)
     (rng, chapter) => {
-      const col = pick(rng, ['Age', 'AnnualIncome', 'Area', 'Experience', 'Hours', 'Fare']);
+      const col = pick(rng, ['Age', 'Fare', 'Area', 'Experience', 'Hours', 'Fare']);
       const target = pick(rng, ['Price', 'Salary', 'Score', 'Sales']);
       const n = randInt(rng, 50, 800);
       return buildMcq(rng, {
@@ -691,7 +691,7 @@
     },
     // Family 2: Titanic / Pandas Median or Mean Imputation & dropna (Easy)
     (rng, chapter) => {
-      const col = pick(rng, ['Age', 'Fare', 'AnnualIncome', 'FamilyMembers', 'Income']);
+      const col = pick(rng, ['Age', 'Fare', 'Fare', 'SibSp', 'Income']);
       const stat = pick(rng, ['median', 'mean']);
       const nMiss = randInt(rng, 5, 250);
       return buildMcq(rng, {
@@ -709,13 +709,13 @@
     },
     // Family 3: ColumnTransformer Routing (Hard — directly from project.html!)
     (rng, chapter) => {
-      const numCol = pick(rng, ['Age', 'AnnualIncome', 'FamilyMembers', 'Fare']);
-      const catCol = pick(rng, ['EmploymentType', 'GraduateOrNot', 'FrequentFlyer', 'EverTravelledAbroad']);
+      const numCol = pick(rng, ['Age', 'Fare', 'SibSp', 'Fare']);
+      const catCol = pick(rng, ['Sex', 'Embarked', 'Pclass', 'Embarked']);
       const pipeName = pick(rng, ['preprocessor', 'ct', 'transformer']);
       return buildMcq(rng, {
         chapter,
         difficulty: 'Hard',
-        text: `Following the Travel Insurance Project pipeline, which \`ColumnTransformer\` applies \`StandardScaler()\` to \`['${numCol}']\` and \`OneHotEncoder(drop='first')\` to \`['${catCol}']\`?`,
+        text: `Following the DSCI 35600 Lecture Notebook pipeline, which \`ColumnTransformer\` applies \`StandardScaler()\` to \`['${numCol}']\` and \`OneHotEncoder(drop='first')\` to \`['${catCol}']\`?`,
         correct: `\`${pipeName} = ColumnTransformer(transformers=[('num', StandardScaler(), ['${numCol}']), ('cat', OneHotEncoder(drop='first'), ['${catCol}'])])\``,
         distractors: [
           `\`${pipeName} = ColumnTransformer({'${numCol}': StandardScaler(), '${catCol}': OneHotEncoder(drop='first')})\``,
@@ -751,8 +751,8 @@
       const k1 = randInt(rng, 2, 14);
       const k2 = randInt(rng, 2, 12);
       const dropFirst = rng() < 0.5;
-      const c1 = pick(rng, ['EmploymentType', 'City', 'Embarked', 'Department', 'Region']);
-      const c2 = pick(rng, ['FrequentFlyer', 'Sex', 'EverTravelledAbroad', 'GraduateOrNot', 'Plan']);
+      const c1 = pick(rng, ['Sex', 'City', 'Embarked', 'Department', 'Region']);
+      const c2 = pick(rng, ['Pclass', 'Sex', 'Sex_male', 'Embarked', 'Plan']);
       const ans = dropFirst ? numC + (k1 - 1) + (k2 - 1) : numC + k1 + k2;
       const dist = numericDistractors(rng, ans, [dropFirst ? numC + k1 + k2 : numC + (k1 - 1) + (k2 - 1), numC + 2, numC + k1 + k2 - 1, (k1 - 1) + (k2 - 1)], v => String(Math.round(v)), false);
       return buildMcq(rng, {
@@ -768,12 +768,12 @@
     },
     // Family 2: OneHotEncoder inside Pipeline (Medium — Project)
     (rng, chapter) => {
-      const col = pick(rng, ['EmploymentType', 'GraduateOrNot', 'FrequentFlyer', 'EverTravelledAbroad', 'Embarked']);
+      const col = pick(rng, ['Sex', 'Embarked', 'Pclass', 'Sex_male', 'Embarked']);
       const dropOpt = rng() < 0.6;
       return buildMcq(rng, {
         chapter,
         difficulty: 'Medium',
-        text: `Which line configures \`OneHotEncoder\` for column \`'${col}'\` ${dropOpt ? 'dropping the first category to avoid multicollinearity (as in the Travel Insurance Project)' : 'keeping all K indicator columns'}?`,
+        text: `Which line configures \`OneHotEncoder\` for column \`'${col}'\` ${dropOpt ? 'dropping the first category to avoid multicollinearity (as in the DSCI 35600 Lecture Notebook)' : 'keeping all K indicator columns'}?`,
         correct: dropOpt ? `\`OneHotEncoder(drop='first')\`` : `\`OneHotEncoder(drop=None)\``,
         distractors: [
           dropOpt ? `\`OneHotEncoder(drop_first=True)\`` : `\`OneHotEncoder(drop='first')\``,
@@ -837,7 +837,7 @@
         });
       }
     },
-    // Family 2: Preventing Scaling Leakage with Pipeline (Medium/Hard — Lec-06 & Project)
+    // Family 2: Preventing Scaling Leakage with Pipeline (Medium/Hard — Lec-06 )
     (rng, chapter) => {
       const model = pick(rng, ['KNeighborsClassifier(n_neighbors=5)', 'SVC(kernel="rbf")', 'LogisticRegression()', 'Ridge(alpha=0.1)', 'Lasso(alpha=0.1)']);
       const scaler = pick(rng, ['StandardScaler()', 'MinMaxScaler()']);
@@ -1171,7 +1171,7 @@
     },
     // Family 2: Top Feature Importance Extraction (Medium)
     (rng, chapter) => {
-      const feats = sampleUnique(rng, ['Age', 'Fare', 'Sex_male', 'Pclass', 'AnnualIncome', 'EverTravelledAbroad', 'FamilyMembers'], 4);
+      const feats = sampleUnique(rng, ['Age', 'Fare', 'Sex_male', 'Pclass', 'Fare', 'Sex_male', 'SibSp'], 4);
       const raw = [randInt(rng, 5, 25), randInt(rng, 5, 25), randInt(rng, 5, 25), randInt(rng, 35, 65)];
       const sum = raw.reduce((a, b) => a + b, 0);
       const imps = raw.map(v => Number((v / sum).toFixed(2)));
@@ -1349,7 +1349,7 @@
 
   // ---------- CH 13: Bagging and Random Forest (Code) ----------
   const genCodeRF = [
-    // Family 1: RandomForestClassifier Configuration (Easy — Lec-16 & Project)
+    // Family 1: RandomForestClassifier Configuration (Easy — Lec-16 )
     (rng, chapter) => {
       const nEst = randInt(rng, 2, 20) * 25;
       const md = randInt(rng, 4, 20);
@@ -1358,7 +1358,7 @@
       return buildMcq(rng, {
         chapter,
         difficulty: 'Easy',
-        text: `Which line instantiates a \`RandomForestClassifier\` with ${nEst} trees, \`max_depth=${md}\`, \`min_samples_split=${mss}\`, and \`random_state=${rs}\` (as in Lecture 16 & Project)?`,
+        text: `Which line instantiates a \`RandomForestClassifier\` with ${nEst} trees, \`max_depth=${md}\`, \`min_samples_split=${mss}\`, and \`random_state=${rs}\` (as in Lecture 16 )?`,
         correct: `\`RandomForestClassifier(n_estimators=${nEst}, max_depth=${md}, min_samples_split=${mss}, random_state=${rs})\``,
         distractors: [
           `\`RandomForestClassifier(n_trees=${nEst}, depth=${md}, split=${mss}, seed=${rs})\``,
@@ -1388,7 +1388,7 @@
     },
     // Family 3: OOB Score & Feature Importances (Medium/Hard)
     (rng, chapter) => {
-      const feats = sampleUnique(rng, ['EverTravelledAbroad', 'AnnualIncome', 'Age', 'FamilyMembers', 'FrequentFlyer', 'ChronicDiseases'], 4);
+      const feats = sampleUnique(rng, ['Sex_male', 'Fare', 'Age', 'SibSp', 'Pclass', 'Parch'], 4);
       const raw = [randInt(rng, 5, 25), randInt(rng, 5, 25), randInt(rng, 5, 25), randInt(rng, 40, 75)];
       const sum = raw.reduce((a, b) => a + b, 0);
       const imps = raw.map(v => Number((v / sum).toFixed(2)));
@@ -1396,7 +1396,7 @@
       return buildMcq(rng, {
         chapter,
         difficulty: 'Hard',
-        text: `On the Travel Insurance dataset \`cols = ${JSON.stringify(feats)}\`, \`rf.feature_importances_\` equals \`[${imps.join(', ')}]\`. Which feature does \`cols[np.argmax(rf.feature_importances_)]\` identify as most important?`,
+        text: `On the Titanic dataset \`cols = ${JSON.stringify(feats)}\`, \`rf.feature_importances_\` equals \`[${imps.join(', ')}]\`. Which feature does \`cols[np.argmax(rf.feature_importances_)]\` identify as most important?`,
         correct: `\`'${feats[maxIdx]}'\``,
         distractors: feats.filter((_, i) => i !== maxIdx).map(f => `\`'${f}'\``),
         explanation: `Index ${maxIdx} holds the largest importance (${imps[maxIdx]}), corresponding to \`'${feats[maxIdx]}'\`.`
@@ -1523,7 +1523,7 @@
         return buildMcq(rng, {
           chapter,
           difficulty: 'Hard',
-          text: `As in the Travel Insurance Project pipeline \`Pipeline([('preprocessor', preprocessor), ('${step}', ${cfg.cls})])\`, how must \`param_grid\` tune \`${cfg.p}\` inside ${cv}-fold \`GridSearchCV\`?`,
+          text: `As in the DSCI 35600 Lecture Notebook pipeline \`Pipeline([('preprocessor', preprocessor), ('${step}', ${cfg.cls})])\`, how must \`param_grid\` tune \`${cfg.p}\` inside ${cv}-fold \`GridSearchCV\`?`,
           correct: `\`param_grid = {'${step}__${cfg.p}': ${cfg.vals}}\``,
           distractors: [
             `\`param_grid = {'${cfg.p}': ${cfg.vals}}\``,
