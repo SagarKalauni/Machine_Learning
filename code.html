@@ -6,6 +6,7 @@
  <title>Code Practice &amp; Mock Exams | ML Masterclass</title>
  <link rel="stylesheet" href="style.css">
  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -167,6 +168,10 @@
  <span>Remaining:</span>
  <strong id="tele-remaining">100</strong>
  </div>
+ <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:0.9rem;">
+ <span>Points Achieved:</span>
+ <strong id="tele-points" style="color:var(--success)">0 / 100 pts</strong>
+ </div>
  </div>
 
  <div class="telemetry-card">
@@ -181,6 +186,10 @@
  Finish &amp; View Analytics
  </button>
 
+ <button class="btn-pdf-export" id="download-pdf-btn" style="width: 100%;">
+ ⬇ Download Work as PDF
+ </button>
+
  <button class="btn-cyber" id="analysis-trigger" style="width: 100%;">
  View Analysis Panel
  </button>
@@ -193,9 +202,14 @@
  <div class="cyber-modal-content" style="border-color:var(--accent-teal); box-shadow: 0 0 50px rgba(0, 255, 204, 0.25);">
  <button class="modal-close-btn" aria-label="Close">&times;</button>
 
- <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--accent-teal); padding-bottom:1rem; margin-bottom:1.5rem; align-items:center;">
+ <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--accent-teal); padding-bottom:1rem; margin-bottom:1.5rem; align-items:center; flex-wrap:wrap; gap:10px; padding-right:2.5rem;">
  <h2 style="font-family:var(--font-display); font-size:1.5rem;" class="text-gradient">PERFORMANCE ANALYTICS</h2>
+ <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+ <button type="button" class="btn-pdf-export" id="modal-download-pdf-btn" style="padding:0.45rem 1rem; font-size:0.76rem;">
+ ⬇ Download Work as PDF
+ </button>
  <span class="badge badge-teal" style="font-size:0.8rem;">DSCI 35600</span>
+ </div>
  </div>
 
  <div class="grid-analytics">
@@ -268,6 +282,7 @@
  <script src="ml_questions_code.js"></script>
  <script src="ml_questions_imscc_highyield.js"></script>
  <script src="ml_questions.js"></script>
+ <script src="pdf_report.js"></script>
  <script src="quiz_app.js"></script>
  <script>
  window.addEventListener('DOMContentLoaded', () => {

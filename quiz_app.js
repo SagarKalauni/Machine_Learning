@@ -21,6 +21,7 @@ class MLQuizEngine {
     this.isSubmitted = false;
     this.showAllTests = false;
     this.audioCtx = null;
+    this.lastCompletedSession = null;
 
     this.QUESTION_UNLOCK_KEY = 'ml_unlocked_questions';
     this.QUESTION_PASSCODE = 'ML26';
@@ -137,6 +138,11 @@ class MLQuizEngine {
 
     document.getElementById('submit-all-btn').onclick = () => this.confirmSubmission();
     document.getElementById('analysis-trigger').onclick = () => this.toggleModal(true);
+
+    const dlPdfBtn = document.getElementById('download-pdf-btn');
+    if (dlPdfBtn) dlPdfBtn.onclick = () => this.downloadWorkPdf(dlPdfBtn);
+    const modalDlPdfBtn = document.getElementById('modal-download-pdf-btn');
+    if (modalDlPdfBtn) modalDlPdfBtn.onclick = () => this.downloadWorkPdf(modalDlPdfBtn);
     document.getElementById('toggle-all-tests').onclick = () => {
       this.showAllTests = !this.showAllTests;
       document.getElementById('toggle-all-tests').textContent = this.showAllTests ? "Show Last 12" : "Show All";
@@ -524,12 +530,32 @@ class MLQuizEngine {
     if (pageStat) pageStat.textContent = `${this.currentPage} / ${this.getTotalPages()}`;
 
     let gain = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
     Object.entries(this.sessionData.answers).forEach(([idx, ans]) => {
       const q = this.questions[idx];
-      if (q && ans === q.correctIndex) {
+      if (!q) return;
+      if (ans === q.correctIndex) {
+        correctCount++;
         gain += (typeof q.weight === 'number' && !Number.isNaN(q.weight)) ? q.weight : 1.5;
+      } else {
+        wrongCount++;
       }
     });
+
+    const pointsEl = document.getElementById('tele-points');
+    if (pointsEl) {
+      if (this.quizMode === 'exam' && !this.isSubmitted) {
+        pointsEl.textContent = 'Submit to Grade';
+        pointsEl.style.color = 'var(--accent-gold)';
+      } else {
+        const neg = this.quizMode === 'exam' ? wrongCount * 0.25 : 0;
+        const pts = Math.max(0, correctCount - neg);
+        const ptsLabel = Number.isInteger(pts) ? pts : pts.toFixed(2);
+        pointsEl.textContent = `${ptsLabel} / ${total} pts`;
+        pointsEl.style.color = 'var(--success)';
+      }
+    }
 
     this.sessionData.fisherGain = gain;
 
@@ -567,7 +593,17 @@ class MLQuizEngine {
 
     const metrics = this.calculateMetrics();
     this.saveResults(metrics);
+    this.lastCompletedSession = {
+      user: { ...this.user },
+      chapter: this.selectedChapter,
+      quizType: this.quizType,
+      quizMode: this.quizMode,
+      questions: [...this.questions],
+      answers: { ...this.sessionData.answers },
+      duration: this.sessionData.timer
+    };
     this.renderQuiz();
+    this.updateTelemetry();
 
     const submitBtn = document.getElementById('submit-all-btn');
     submitBtn.textContent = "Start New Attempt";
@@ -575,6 +611,53 @@ class MLQuizEngine {
     submitBtn.onclick = () => this.resetSession();
 
     this.toggleModal(true);
+  }
+
+  downloadWorkPdf(triggerBtn) {
+    if (!window.MLPdfReport) {
+      alert("PDF export module is still loading. Please refresh and try again.");
+      return;
+    }
+
+    const currentAttempted = Object.keys(this.sessionData.answers).length;
+    let exportPayload = null;
+
+    if (currentAttempted > 0) {
+      if (this.quizMode === 'exam' && !this.isSubmitted) {
+        if (!confirm("Submit your Mock Exam first to calculate your final points and download your graded PDF report?")) {
+          return;
+        }
+        this.finishSession();
+      }
+      exportPayload = {
+        user: this.user,
+        chapter: this.selectedChapter,
+        quizType: this.quizType,
+        quizMode: this.quizMode,
+        questions: this.questions,
+        answers: this.sessionData.answers,
+        duration: this.sessionData.timer
+      };
+    } else if (this.lastCompletedSession && Object.keys(this.lastCompletedSession.answers).length > 0) {
+      exportPayload = this.lastCompletedSession;
+    } else {
+      this.playError();
+      alert("Please answer at least one question in this section before downloading your PDF work report.");
+      return;
+    }
+
+    const result = window.MLPdfReport.downloadSessionPdf(exportPayload);
+    if (result && result.ok) {
+      this.playSuccess();
+      if (triggerBtn) {
+        const origText = triggerBtn.dataset.origText || triggerBtn.textContent;
+        triggerBtn.dataset.origText = origText;
+        triggerBtn.textContent = "✓ PDF Downloaded!";
+        setTimeout(() => {
+          triggerBtn.textContent = origText;
+        }, 2200);
+      }
+    }
   }
 
   resetSession() {
