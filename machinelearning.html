@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1ced1812-13d6-4ca6-be85-8eb2999d406f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Foundations of Machine Learning | ML Masterclass</title>
+ <link rel="stylesheet" href="style.css">
+ <style>
+ /* Custom video player integration styles */
+ .video-container {
+ position: relative;
+ background: #000;
+ }
+ #main-video {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+ z-index: 1;
+ }
+ #player-container {
+ z-index: 2;
+ transition: opacity 0.3s ease, background 0.3s ease;
+ background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%);
+ }
+ #player-container.playing {
+ background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.4) 100%);
+ }
+ #player-container.playing .play-btn-large {
+ opacity: 0;
+ pointer-events: none;
+ transform: scale(0.8);
+ }
+ .video-container:hover #player-container.playing {
+ background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%);
+ }
+ .video-container:hover #player-container.playing .play-btn-large {
+ opacity: 1;
+ pointer-events: auto;
+ transform: scale(1);
+ }
+ .play-btn-large {
+ transition: opacity 0.3s ease, transform 0.3s ease;
+ }
+ </style>
+</head>
+<body>
+
+ <!-- Navigation Bar -->
+ <nav class="navbar">
+ <a class='nav-brand' href='/'>
+ <div class="brand-logo">ML</div>
+ <span>ML Masterclass</span>
+ </a>
+ <ul class="nav-links">
+ <li><a href='/'>Dashboard</a></li>
+ <li><a class='active' href='/machinelearning'>Foundations</a></li>
+ <li><a href='/practices'>Practices</a></li>
+ </ul>
+ <div style="display:flex; align-items:center; gap:10px;">
+ <button type="button" id="nav-video-unlock-btn" class="btn-cyber" style="padding: 0.35rem 1rem; font-size: 0.72rem;" onclick="window.MLResources.openVideoPasscodeModal()">🔒 Unlock Videos</button>
+ <a class='btn-cyber-outline' href='/' style='padding: 0.35rem 1rem; font-size: 0.75rem;'> Back Dashboard</a>
+ </div>
+ </nav>
+
+ <!-- LMS Workspace -->
+ <main class="container">
+ <div class="glass-panel" style="margin-bottom: 2rem; padding: 1.5rem 2rem;">
+ <span class="badge badge-purple" style="margin-bottom:0.5rem;">MODULE III</span>
+ <h1 class="text-gradient" style="font-size:1.8rem; font-weight:800;">Foundation of Machine Learning</h1>
+ <p style="color:var(--text-muted); font-size:0.95rem;">Unpack the core mathematical models, learn model assessment trade-offs, and run your first classification algorithms.</p>
+ </div>
+
+ <div class="lms-layout">
+ 
+ <!-- Video Section -->
+ <section class="video-section">
+ 
+ <!-- Interactive Player Container -->
+ <div class="video-container">
+ <video id="main-video" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 1;" playsinline></video>
+ <div class="mock-player" id="player-container" style="z-index: 2;">
+ <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-size:0.8rem; background:rgba(0,0,0,0.4); padding: 6px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
+ <span id="player-label-chapter" style="color:var(--accent-teal);">ML FOUNDATIONS</span>
+ <span id="player-label-progress">SIMULATION PREPARED</span>
+ </div>
+ 
+ <div class="player-screen">
+ <div class="play-btn-large" id="btn-play-toggle">
+ <div class="play-icon" id="play-btn-icon"></div>
+ </div>
+ </div>
+ 
+ <div class="player-controls">
+ <!-- Progress Bar -->
+ <div class="progress-bar-wrapper" id="progress-wrapper">
+ <div class="player-progress" id="progress-bar" style="width: 0%;"></div>
+ </div>
+ <div class="controls-row">
+ <div class="left-controls">
+ <button class="control-btn" id="btn-play-bottom"> Play</button>
+ <span id="player-time" style="font-size:0.75rem; font-family:var(--font-display); color:var(--text-muted);">00:00 / 15:00</span>
+ </div>
+ <div class="right-controls">
+ <button class="control-btn" id="btn-speed">1.0x</button>
+ <button class="control-btn" id="btn-vol"> Vol</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Lecture Details Card -->
+ <div class="glass-panel" style="padding: 1.5rem;">
+ <h2 id="lecture-detail-title" style="font-size:1.3rem; margin-bottom:0.75rem;">1. Machine Learning Basic -01 Definition, Types and Application</h2>
+ <div class="tabs-nav" style="margin-bottom: 1rem;">
+ <button class="tab-trigger active" data-tab="tab-notes">Study Notes</button>
+ <button class="tab-trigger" data-tab="tab-commands">Executable Code Snippet</button>
+ </div>
+ 
+ <div id="tab-notes" class="tab-content active">
+ <div id="lecture-detail-notes" style="color:var(--text-muted); font-size:0.95rem;">
+ <!-- Dynamic Study Notes Inject here -->
+ </div>
+ </div>
+ 
+ <div id="tab-commands" class="tab-content">
+ <div id="lecture-detail-commands" style="color:var(--text-muted); font-size:0.95rem;">
+ <!-- Dynamic Commands Inject here -->
+ </div>
+ </div>
+ </div>
+
+ </section>
+
+ <!-- Playlist Section -->
+ <aside class="playlist-panel">
+ <div class="glass-panel" style="padding: 1.5rem;">
+ <div class="playlist-header">
+ <h3 style="font-size:1.1rem;">MODULE CONTENTS</h3>
+ <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-display);" id="completed-count">0 / 3 COMPLETED</span>
+ </div>
+ 
+ <div class="playlist-items" id="playlist-container" style="margin-top: 1rem;">
+ <!-- Playlist items injected here -->
+ </div>
+ </div>
+ </aside>
+
+ </div>
+ </main>
+
+ <footer style="margin-top: 5rem; padding: 2rem 0; border-top: 1px solid var(--border-muted); text-align: center; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display);">
+ <p>MACHINE LEARNING PORTAL &copy; 2026 // ML FOUNDATIONS MODULE</p>
+ </footer>
+
+   
+  <script src="lecture_resources.js"></script>
+  <script>
+ // Lecture data for ML Foundations
+ const lectures = [
+ {
+ title: "Machine Learning Basic -01 Definition, Types and Application",
+ duration: "14:40",
+ videoUrl: "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Machine.Learning.Basic.-01.Def.and.types.of.ML.mp4",
+ desc: "An in-depth conceptual breakdown of Machine Learning. Discover how it differs from traditional software coding, its primary taxonomy, and industrial use cases.",
+ notes: `
+ <p><strong>Definition:</strong> Arthur Samuel (1959) defined Machine Learning as the 'Field of study that gives computers the ability to learn without being explicitly programmed.'</p>
+ <p style="margin-top:1rem;"><strong>Traditional Programming vs. Machine Learning:</strong></p>
+ <ul style="margin-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+ <li><strong>Traditional:</strong> Rules + Data Answers.</li>
+ <li><strong>Machine Learning:</strong> Data + Answers Rules (Model).</li>
+ </ul>
+ <p style="margin-top:1rem;"><strong>Major Applications:</strong> Recommendation engines (Netflix/Spotify), image classification, fraud detection, and predictive healthcare models.</p>
+ `,
+ commands: `
+ <pre style="background:rgba(0,0,0,0.3); padding:1rem; border-radius:8px; border:1px solid var(--border-muted); color:var(--accent-teal); font-family:monospace; margin-top:0.5rem;">
+# Split dataset into inputs (X) and labels (y)
+# X contains rows of features; y contains targets
+features = ["Age", "Income", "ChronicDiseases"]
+X = df[features]
+y = df["TravelInsurance"]</pre>
+ `
+ },
+ {
+ title: "Machine Learning Basic -02 Bias-Variance trade off",
+ duration: "18:25",
+ videoUrl: "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Machine.Learning.Basic.-02.Def.and.types.of.ML.mp4",
+ desc: "A mathematical breakdown of generalization error: bias, variance, and irreducible error. Learn to identify and solve underfitting and overfitting.",
+ notes: `
+ <p><strong>Generalization Error Equation:</strong> <code>Total Error = Bias^2 + Variance + Irreducible Error</code></p>
+ <p style="margin-top:1rem;"><strong>The Tradeoff:</strong></p>
+ <ul style="margin-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+ <li><strong>Bias (Underfitting):</strong> Errors introduced by simplifying assumptions. High bias models do not learn training patterns. Fix: Add features, increase model complexity.</li>
+ <li><strong>Variance (Overfitting):</strong> Errors caused by sensitivity to training noise. High variance models memorize training samples but fail on test datasets. Fix: Regularization, decrease complexity, collect more data.</li>
+ </ul>
+ `,
+ commands: `
+ <pre style="background:rgba(0,0,0,0.3); padding:1rem; border-radius:8px; border:1px solid var(--border-muted); color:var(--accent-teal); font-family:monospace; margin-top:0.5rem;">
+from sklearn.model_selection import train_test_split
+
+# Splitting is crucial to evaluate generalization and check for overfitting
+X_train, X_test, y_train, y_test = train_test_split(
+ X, y, test_size=0.2, random_state=42
+)</pre>
+ `
+ },
+ {
+ title: "Machine Learning Basic -03 KNN Demo",
+ duration: "16:10",
+ videoUrl: "https://github.com/SagarKalauni/Machine_Learning/releases/download/v1.0/Machine.Learning.Basic.-03.Dem.KNN.mp4",
+ desc: "Implement K-Nearest Neighbors (KNN), a non-parametric instance-based supervised classifier. Understand distances, choosing K, and running training in scikit-learn.",
+ notes: `
+ <p><strong>How KNN Works:</strong></p>
+ <ol style="margin-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+ <li>Select a value for K (number of neighbors) and a distance metric (e.g. Euclidean).</li>
+ <li>For an unseen query node, calculate its distance to all training coordinates.</li>
+ <li>Sort the coordinates and identify the K closest neighbors.</li>
+ <li>Perform a majority vote among neighbors to predict class classification.</li>
+ </ol>
+ <p style="margin-top:1rem;"><strong>Choosing K:</strong> Very low K leads to high variance (sensitive to noise). High K leads to high bias (smooth decision boundaries, averages out classes).</p>
+ `,
+ commands: `
+ <pre style="background:rgba(0,0,0,0.3); padding:1rem; border-radius:8px; border:1px solid var(--border-muted); color:var(--accent-teal); font-family:monospace; margin-top:0.5rem;">
+from sklearn.neighbors import KNeighborsClassifier
+
+# Instantiate model with K=5
+knn = KNeighborsClassifier(n_neighbors=5)
+
+# Fit (store coordinates)
+knn.fit(X_train, y_train)
+
+# Predict classes
+y_pred = knn.predict(X_test)
+print(f"Test Accuracy: {knn.score(X_test, y_test):.2f}")</pre>
+ `
+ }
+ ];
+
+ let activeIndex = 0;
+ let completedList = JSON.parse(localStorage.getItem('ml_completed_ml') || '[]');
+ 
+ // Player state variables
+ let playSpeed = 1.0;
+ let audioCtx = null;
+
+ // Elements
+ const video = document.getElementById('main-video');
+
+ // Elements
+ const playlistContainer = document.getElementById('playlist-container');
+ const titleEl = document.getElementById('lecture-detail-title');
+ const notesEl = document.getElementById('lecture-detail-notes');
+ const commandsEl = document.getElementById('lecture-detail-commands');
+ 
+ const playBtnLarge = document.getElementById('btn-play-toggle');
+ const playBtnIcon = document.getElementById('play-btn-icon');
+ const playBtnBottom = document.getElementById('btn-play-bottom');
+ const speedBtn = document.getElementById('btn-speed');
+ 
+ const progressBar = document.getElementById('progress-bar');
+ const progressWrapper = document.getElementById('progress-wrapper');
+ const playerTime = document.getElementById('player-time');
+ const completedCountEl = document.getElementById('completed-count');
+
+ // Web Audio Synthesizer
+ function beep(freq, type, duration) {
+ try {
+ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+ if (audioCtx.state === 'suspended') audioCtx.resume();
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.type = type || 'sine';
+ osc.frequency.value = freq;
+ gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+ gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start();
+ osc.stop(audioCtx.currentTime + duration);
+ } catch(e) {}
+ }
+
+ function renderPlaylist() {
+ playlistContainer.innerHTML = '';
+ lectures.forEach((lec, idx) => {
+ const isActive = idx === activeIndex;
+ const isCompleted = completedList.includes(idx);
+ 
+ const item = document.createElement('div');
+ item.className = `playlist-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+ item.innerHTML = `
+ <span class="item-index">${idx + 1}</span>
+ <div class="item-details">
+ <div class="item-title">${lec.title}</div>
+ <div class="item-meta">Duration: ${lec.duration}</div>
+ </div>
+ <div class="check-wrapper">
+ <div class="check-circle" onclick="toggleComplete(event, ${idx})"></div>
+ </div>
+ `;
+ 
+ item.onclick = (e) => {
+ if (e.target.classList.contains('check-circle')) return;
+ selectLecture(idx);
+ };
+ 
+ playlistContainer.appendChild(item);
+ });
+
+ completedCountEl.textContent = `${completedList.length} / ${lectures.length} COMPLETED`;
+ }
+
+ function selectLecture(idx) {
+ activeIndex = idx;
+ beep(500, 'sine', 0.08);
+ 
+ // Update details
+ titleEl.textContent = `${idx + 1}. ${lectures[idx].title}`;
+ notesEl.innerHTML = lectures[idx].notes;
+ commandsEl.innerHTML = lectures[idx].commands;
+ if (window.MLResources) window.MLResources.renderLectureResources("machinelearning.html", idx);
+
+ // Reset teaser state for new lecture
+ teaserInitialized = false;
+
+ // Load video source
+ video.src = lectures[idx].videoUrl;
+ video.load();
+ video.playbackRate = playSpeed;
+
+ // Reset controls
+ progressBar.style.width = '0%';
+ playerTime.textContent = `00:00 / ${lectures[idx].duration}`;
+ document.getElementById('player-label-progress').textContent = "VIDEO READY";
+ 
+ // Reset play icon back to triangle
+ playBtnBottom.textContent = " Play";
+ playBtnIcon.className = 'play-icon';
+ playBtnIcon.style = '';
+
+ renderPlaylist();
+ }
+
+ function toggleComplete(e, idx) {
+ e.stopPropagation();
+ beep(600, 'sine', 0.1);
+ 
+ if (completedList.includes(idx)) {
+ completedList = completedList.filter(i => i !== idx);
+ } else {
+ completedList.push(idx);
+ }
+ 
+ localStorage.setItem('ml_completed_ml', JSON.stringify(completedList));
+ renderPlaylist();
+ }
+
+         // Video events setup
+    video.onplay = () => {
+      document.getElementById('player-container').classList.add('playing');
+      playBtnBottom.textContent = "Pause";
+      playBtnIcon.className = '';
+      playBtnIcon.style.width = '20px';
+      playBtnIcon.style.height = '20px';
+      playBtnIcon.style.border = 'none';
+      playBtnIcon.style.borderLeft = '6px solid #fff';
+      playBtnIcon.style.borderRight = '6px solid #fff';
+      document.getElementById('player-label-progress').textContent = "LECTURE PLAYING";
+    };
+
+    video.onpause = () => {
+      document.getElementById('player-container').classList.remove('playing');
+      playBtnBottom.textContent = "Play";
+      playBtnIcon.className = 'play-icon';
+      playBtnIcon.style = '';
+      document.getElementById('player-label-progress').textContent = "PAUSED";
+    };
+
+    video.onended = () => {
+      document.getElementById('player-container').classList.remove('playing');
+      playBtnBottom.textContent = "Play";
+      playBtnIcon.className = 'play-icon';
+      playBtnIcon.style = '';
+      document.getElementById('player-label-progress').textContent = "COMPLETED";
+      
+      if (!completedList.includes(activeIndex)) {
+        completedList.push(activeIndex);
+        localStorage.setItem('ml_completed_ml', JSON.stringify(completedList));
+        beep(880, 'sine', 0.15);
+        setTimeout(() => beep(1320, 'sine', 0.2), 100);
+        alert('Lecture "' + lectures[activeIndex].title + '" finished! Synaptic connections updated.');
+      }
+      renderPlaylist();
+    };
+
+    // VIP Access Control State & 10-Second Free Trial Limit
+    function checkFullAccess() {
+      return localStorage.getItem('ml_unlocked_videos') === 'true';
+    }
+
+    function lockAndShowModal() {
+      video.pause();
+      if (document.getElementById('player-container')) {
+        document.getElementById('player-container').classList.remove('playing');
+      }
+      const modal = document.getElementById('access-modal');
+      if (modal) modal.classList.add('active');
+      const input = document.getElementById('access-code-input');
+      if (input) setTimeout(() => input.focus(), 100);
+    }
+
+    function unlockFullAccess() {
+      const input = document.getElementById('access-code-input');
+      const modal = document.getElementById('access-modal');
+      const err = document.getElementById('access-modal-error');
+      const code = input ? input.value.trim().toUpperCase() : '';
+      if (code === 'DONE') {
+        localStorage.setItem('ml_unlocked_videos', 'true'); if (window.MLResources) window.MLResources.updateNavVideoBadge();
+        if (modal) modal.classList.remove('active');
+        if (err) err.textContent = '';
+        beep(880, 'sine', 0.15);
+        setTimeout(() => beep(1320, 'sine', 0.25), 100);
+        video.play().catch(e => console.log(e));
+      } else {
+        if (err) err.innerHTML = 'Invalid Passcode. Reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.';
+        beep(200, 'sawtooth', 0.2);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'btn-unlock-access') {
+        unlockFullAccess();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.target && e.target.id === 'access-code-input' && e.key === 'Enter') {
+        unlockFullAccess();
+      }
+    });
+
+    video.ontimeupdate = () => {
+      if (!video.duration) return;
+
+      // 10-Second Free Trial Limit: Stop at 10.0 seconds if not VIP
+      if (!checkFullAccess()) {
+        if (video.currentTime >= 10) {
+          if (!video.paused) {
+            video.pause();
+            lockAndShowModal();
+          }
+          const pct = (10 / video.duration) * 100;
+          progressBar.style.width = pct + '%';
+          const curM = Math.floor(10 / 60).toString().padStart(2, '0');
+          const curS = Math.floor(10 % 60).toString().padStart(2, '0');
+          playerTime.textContent = curM + ':' + curS + ' / ' + lectures[activeIndex].duration;
+          return;
+        }
+      }
+
+      const pct = (video.currentTime / video.duration) * 100;
+      progressBar.style.width = pct + '%';
+      
+      const curM = Math.floor(video.currentTime / 60).toString().padStart(2, '0');
+      const curS = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+      playerTime.textContent = curM + ':' + curS + ' / ' + lectures[activeIndex].duration;
+    };
+
+    function togglePlay() {
+      if (!checkFullAccess() && video.currentTime >= 10) {
+        lockAndShowModal();
+        return;
+      }
+      if (video.paused) {
+        video.play().catch(err => console.log("Play failed: ", err));
+        beep(700, 'sine', 0.08);
+      } else {
+        video.pause();
+        beep(400, 'sine', 0.08);
+      }
+    }
+
+    playBtnLarge.onclick = togglePlay;
+    playBtnBottom.onclick = togglePlay;
+
+    // Enable toggling play/pause by clicking on the player screen itself (excluding controls)
+    document.querySelector('.player-screen').onclick = (e) => {
+      if (e.target.id === 'btn-play-toggle' || e.target.id === 'play-btn-icon') return;
+      togglePlay();
+    };
+
+    speedBtn.onclick = () => {
+      beep(500, 'sine', 0.05);
+      if (playSpeed === 1.0) {
+        playSpeed = 1.5;
+      } else if (playSpeed === 1.5) {
+        playSpeed = 2.0;
+      } else {
+        playSpeed = 1.0;
+      }
+      speedBtn.textContent = playSpeed.toFixed(1) + 'x';
+      video.playbackRate = playSpeed;
+    };
+
+    const volBtn = document.getElementById('btn-vol');
+    volBtn.onclick = () => {
+      beep(500, 'sine', 0.05);
+      if (video.muted) {
+        video.muted = false;
+        volBtn.textContent = "Vol";
+      } else {
+        video.muted = true;
+        volBtn.textContent = "Mute";
+      }
+    };
+
+    progressWrapper.onclick = (e) => {
+      if (!checkFullAccess()) {
+        lockAndShowModal();
+        return;
+      }
+      const rect = progressWrapper.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      const pct = clickX / width;
+      if (video.duration) {
+        video.currentTime = pct * video.duration;
+      }
+    };
+
+    // Tabs toggle logic
+    document.querySelectorAll('.tab-trigger').forEach(tab => {
+      tab.onclick = (e) => {
+        beep(500, 'sine', 0.05);
+        const target = e.target.dataset.tab;
+        
+        document.querySelectorAll('.tab-trigger').forEach(t => t.classList.toggle('active', t === e.target));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === target));
+      };
+    });
+
+    // Init page
+    selectLecture(0);
+  </script>
+
+ 
+
+  <!-- VIP Access Control Modal Popup -->
+  <div id="access-modal" class="access-modal-overlay">
+    <div class="access-modal-card">
+      <button type="button" class="modal-close-btn" aria-label="Close" onclick="window.MLResources.closeVideoPasscodeModal()" style="top:1rem; right:1.25rem;">&times;</button>
+      <div class="access-modal-icon">LOCK</div>
+      <h3 class="access-modal-title">Video Lecture Passcode Required</h3>
+      <p class="access-modal-desc">Enter the course Video Access Passcode once to unlock all video lectures across every module, or reach out to <a href="https://www.linkedin.com/in/sagarkalauni7/" target="_blank" style="color: #00ffcc; text-decoration: underline; font-weight: bold;">Sagar Kalauni on LinkedIn</a> to get access to the full course.</p>
+      <div class="access-input-group">
+        <input type="text" id="access-code-input" class="access-input" placeholder="Enter Video Passcode" autocomplete="off">
+        <button id="btn-unlock-access" class="access-btn-unlock">Unlock</button>
+      </div>
+      <div id="access-modal-error" class="access-modal-error"></div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+
+
